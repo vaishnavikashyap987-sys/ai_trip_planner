@@ -1,6 +1,6 @@
-# VoyageAI - Premium AI-Powered Trip Planner
+# Aventra - Premium AI-Powered Trip Planner
 
-VoyageAI is a premium, state-of-the-art AI-powered Trip Planner designed as a modern SaaS product. Inspired by Airbnb, Google Travel, Linear, and Apple, VoyageAI provides travelers with an interactive, responsive interface to generate, customize, edit, and export day-by-day travel itineraries. 
+Aventra is a premium, state-of-the-art AI-powered Trip Planner designed as a modern SaaS product. Inspired by Airbnb, Google Travel, Linear, and Apple, Aventra provides travelers with an interactive, responsive interface to generate, customize, edit, and export day-by-day travel itineraries. 
 
 The application integrates with the **Google Gemini API** (via Node/Express backend) to generate strictly structured JSON itineraries, complete with estimated durations, category tags, costs, and geographic coordinates.
 
@@ -26,12 +26,21 @@ The application integrates with the **Google Gemini API** (via Node/Express back
 - **Notes & Logs**: Save private booking references, confirmation codes, and thoughts directly onto activity cards.
 - **Search & Filters**: Instantly query places, notes, or filter by category tags.
 
-### 4. Robust API & Offline Resilience
+### 4. Inline Booking Customizer (Flights & Hotels)
+- **Inline Date Pickers & Dropdowns**: Calendar date selectors and guest/passenger selectors integrated directly inside the card headers of flights and hotels.
+- **Live Google Flights Redirect**: Redirects **Book Seat** click actions directly to a custom Google Search preloaded with departure dates and passenger counts.
+- **Live Booking.com Redirect**: Redirects **Book Now** click actions directly to Booking.com preloaded with search queries, check-in dates, checkout dates (5-day stay), and guest counts.
+
+### 5. Dynamic Climate & Currency Mapping
+- **Smart Keyword Mapping**: Automatically maps key global cities (e.g. Zurich, Kyoto, Paris, Goa) to their regional country configuration, currencies (INR, CHF, EUR, JPY), and climates.
+- **7-Day Weather Forecasts**: Custom procedural weather engine that generates climate-matched forecasts (chilly snow for alpine regions, humid rain for tropical zones, dry heat for deserts, mild sun for temperate cities).
+
+### 6. Robust API & Offline Resilience
 - **Gemini API JSON Schema Integration**: High-fidelity structured responses.
 - **Mock Fallback Mode**: If `GEMINI_API_KEY` is missing or the API returns a rate limit, the server seamlessly falls back to local procedural mock generation, keeping the application 100% operational.
 - **Request Cancellation**: AbortController stops stale requests when multiple queries are made sequentially.
 
-### 5. Utility & State Integration
+### 7. Utility & State Integration
 - **LocalStorage Sync**: Saves, load, renames, duplicates, and manages multiple travel draft sessions.
 - **Multi-Format Exports**: Support clipboard markdown copying, URL share copying, native print stylesheets, and multi-page PDF generation (via jsPDF).
 - **Dark, Light & System Theme**: Auto-detects OS theme preferences with manual override switches.
@@ -137,7 +146,7 @@ This application utilizes Google's **Gemini 1.5 Flash** (or Gemini 2.5 Flash if 
 ## ⚠️ Known Limitations & Future Improvements
 1. **OpenStreetMap Tile Loading**: Leaflet maps use free OpenStreetMap tiles. In areas with high traffic, tiles can occasionally load slowly.
 2. **Coordinates Precision**: Gemini's lat/lng responses are estimated based on training data. For high-precision navigation, an integration with Mapbox Geocoding or Google Places API is recommended in the future.
-3. **Authentication**: VoyageAI saves sessions in local storage. A future iteration will include Firebase or Supabase authentication to support cross-device sync.
+3. **Authentication**: Aventra saves sessions in local storage. A future iteration will include Firebase or Supabase authentication to support cross-device sync.
 
 ---
 
@@ -147,5 +156,5 @@ This application utilizes Google's **Gemini 1.5 Flash** (or Gemini 2.5 Flash if 
 - **Landing Layout & Hero Section (Gradients + Animations)**: 4 hours
 - **Itinerary Timeline CRUD Elements**: 5 hours
 - **Map Section integration (Leaflet polyline routing)**: 4 hours
-- **Polish, PDF export & theme support**: 3 hours
+- **Polish, PDF export, theme & customizer support**: 3 hours
 - **Total Development Duration**: ~21 Hours
