@@ -29,7 +29,7 @@ const DESTINATIONS = [
   },
   {
     name: "Goa",
-    image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80",
     duration: "3 Days",
     budget: "₹12,000",
     category: "Beach Vibe",

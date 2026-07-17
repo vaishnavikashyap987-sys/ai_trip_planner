@@ -35,7 +35,7 @@ const TRENDING_TRIPS = [
     destination: "Goa, India",
     duration: "3 Days",
     rating: "4.79",
-    image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=600&q=80",
+    image: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80",
     style: "Beachside Vibe",
     prompt: "Plan a 3-day beachside adventure to Goa with water sports, local Goan seafood shacks, and fort walks."
   },

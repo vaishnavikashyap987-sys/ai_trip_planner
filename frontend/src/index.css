@@ -6,7 +6,12 @@
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: 'Sora', sans-serif;
 }
 
@@ -79,9 +84,11 @@ h1, h2, h3, h4, h5, h6 {
   0% {
     transform: translate(0, 0) rotate(15deg);
   }
+
   50% {
     transform: translate(100px, -20px) rotate(5deg);
   }
+
   100% {
     transform: translate(250px, 0px) rotate(20deg);
   }
@@ -104,6 +111,22 @@ h1, h2, h3, h4, h5, h6 {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-premium {
+  background: linear-gradient(135deg, rgba(243, 232, 255, 0.65) 0%, rgba(255, 255, 255, 0.92) 100%) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 8px 30px rgba(139, 92, 246, 0.03) !important;
+}
+
+.dark .glass-premium {
+  background: linear-gradient(135deg, rgba(30, 20, 50, 0.45) 0%, rgba(15, 23, 42, 0.85) 100%) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(139, 92, 246, 0.15) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25) !important;
 }
 
 .glass-nav {
@@ -129,7 +152,7 @@ h1, h2, h3, h4, h5, h6 {
   height: 32px;
   border-radius: 50%;
   border: 2px solid white;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
   color: white;
   font-weight: bold;
   font-size: 12px;
@@ -144,6 +167,7 @@ h1, h2, h3, h4, h5, h6 {
 .dark .leaflet-tile {
   filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3);
 }
+
 .dark .leaflet-container {
   background: #0f172a;
 }

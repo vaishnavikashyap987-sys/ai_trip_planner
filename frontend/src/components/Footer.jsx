@@ -4,7 +4,7 @@ import Logo from './Logo';
 
 export default function Footer() {
   return (
-    <footer className="relative mt-24 border-t border-slate-200/50 dark:border-slate-800/60 bg-slate-50/50 dark:bg-slate-950/20 py-16 transition-colors duration-300 w-full">
+    <footer className="relative mt-24 border-t border-slate-200/50 dark:border-slate-800/60 bg-gradient-to-b from-pink-100/40 via-rose-50/20 to-white dark:from-pink-950/10 dark:via-slate-950/85 dark:to-slate-950 py-16 transition-colors duration-300 w-full">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 relative z-10 space-y-12">
         
         {/* Top Section: Brand Info & Grid Columns */}
@@ -90,7 +90,7 @@ export default function Footer() {
                 </div>
                 <div>
                   <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-black tracking-wider">Headquarters</p>
-                  <p className="text-xs text-slate-700 dark:text-slate-300">Palo Alto, California</p>
+                  <p className="text-xs text-slate-700 dark:text-slate-300">Delhi, India</p>
                 </div>
               </div>
             </div>

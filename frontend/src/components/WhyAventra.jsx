@@ -6,31 +6,31 @@ const FEATURES = [
   {
     icon: Compass,
     title: "Personalized Planning",
-    desc: "Aventra's model analyzes your unique vibe, travel speed, and interests to assemble a completely tailor-made itinerary, avoiding standard tourist traps.",
+    desc: "Tailored to your travel pace and interests. Our model builds custom routes and curated stops based on your selected style, completely skipping generic tourist traps.",
     accentColor: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100/20"
   },
   {
     icon: ShieldCheck,
     title: "Budget Optimization",
-    desc: " फिट बैठता है exactly in your limits. Dynamic cost calculation ensures activities, transit, and sightseeing choices match your wallet without compromising quality.",
+    desc: "Stay within your exact financial boundaries. Real-time cost estimation dynamically aligns sightseeing, dining, and transit choices with your defined budget limits.",
     accentColor: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border-purple-100/20"
   },
   {
     icon: Map,
     title: "Interactive Itineraries",
-    desc: "Manage tasks easily with our real-time checkbox tracking, dynamic map routes, and draggable activity schedules that export beautifully into offline PDFs.",
+    desc: "Take full control of your trip. Modify daily plans dynamically, track items with live checkmarks, view paths on the map, and export clean PDFs for offline use.",
     accentColor: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-100/20"
   }
 ];
 
 export default function WhyAventra() {
   return (
-    <section id="why-aventra" className="py-24 relative overflow-hidden">
+    <section id="why-aventra" className="py-24 relative overflow-hidden bg-slate-50/20 dark:bg-slate-950/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-20 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-pink-105 dark:border-slate-800 bg-pink-50/50 dark:bg-slate-900/50 text-[10px] uppercase font-bold tracking-widest text-pink-650 dark:text-pink-400">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-pink-100 dark:border-slate-800/80 bg-pink-50/50 dark:bg-slate-900/50 text-[10px] uppercase font-bold tracking-widest text-pink-650 dark:text-pink-400">
             <span>Why Aventra</span>
           </div>
           <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
@@ -53,7 +53,7 @@ export default function WhyAventra() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: idx * 0.1 }}
                 whileHover={{ y: -8 }}
-                className="glass p-8 rounded-[32px] border border-slate-200/50 dark:border-slate-800/60 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
+                className="bg-white/60 dark:bg-slate-900/50 backdrop-blur-xl border border-slate-205/50 dark:border-slate-800/40 rounded-[32px] p-8 shadow-md hover:shadow-2xl hover:bg-white dark:hover:bg-slate-900 transition-all duration-300 flex flex-col justify-between"
               >
                 <div className="space-y-6">
                   {/* Icon Box */}
@@ -62,18 +62,18 @@ export default function WhyAventra() {
                   </div>
 
                   {/* Title & Desc */}
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <h3 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
                       {feature.title}
                     </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
+                    <p className="text-sm text-slate-550 dark:text-slate-400 leading-relaxed font-semibold">
                       {feature.desc}
                     </p>
                   </div>
                 </div>
 
                 {/* Footer Micro-interaction */}
-                <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-8 group cursor-pointer hover:underline">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-650 dark:text-indigo-400 mt-8 group cursor-pointer hover:underline">
                   <span>Learn how it works</span>
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>

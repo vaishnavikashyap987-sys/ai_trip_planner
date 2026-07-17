@@ -15,10 +15,19 @@ import Statistics from './components/Statistics';
 import Testimonials from './components/Testimonials';
 import FAQ from './components/FAQ';
 import Footer from './components/Footer';
+import ShareExportBar from './components/ShareExportBar';
 import Logo from './components/Logo';
+import HotelRecommendations from './components/HotelRecommendations';
+import FlightInformation from './components/FlightInformation';
+import BudgetBreakdown from './components/BudgetBreakdown';
+import WeatherForecast from './components/WeatherForecast';
+import PhotoGallery from './components/PhotoGallery';
+import ExportPanel from './components/ExportPanel';
+import { getPremiumDetails, generateBudgetBreakdown } from './utils/premiumDataGenerator';
 import { 
   Sun, Moon, Laptop, Plane, Sparkles, Copy, Share2, Download, Printer, 
-  ChevronLeft, AlertTriangle, Compass, CheckCircle2, MapPin, Map, HelpCircle
+  ChevronLeft, AlertTriangle, Compass, CheckCircle2, MapPin, Map, HelpCircle, FileText,
+  Calendar, Users
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -49,6 +58,12 @@ function MainContent() {
   const [prompt, setPrompt] = useState('');
   const [toast, setToast] = useState(null);
   const [factIndex, setFactIndex] = useState(0);
+  const [travelDate, setTravelDate] = useState(() => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 15);
+    return tomorrow.toISOString().split('T')[0];
+  });
+  const [guestCount, setGuestCount] = useState(2);
 
   const isDarkMode = theme === 'dark' || (theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const fadeColor = isDarkMode ? '15, 23, 42' : '248, 250, 252';
@@ -224,22 +239,17 @@ function MainContent() {
   return (
     <div className="relative min-h-screen text-slate-850 dark:text-slate-100 font-sans antialiased pb-12 transition-colors duration-300">
       {/* Dynamic Page-wide Background */}
-      {currentItinerary ? (
-        <div className="fixed inset-0 w-full h-full -z-10 pointer-events-none overflow-hidden">
-          <img 
-            src="/footer.png" 
-            alt="Travel Landscape Background" 
-            className="w-full h-full object-cover object-center" 
-          />
-          <div className="absolute inset-0 bg-white/35 dark:bg-slate-950/65 pointer-events-none" />
-        </div>
-      ) : (
-        <div className="absolute top-0 left-0 right-0 h-[2200px] overflow-hidden pointer-events-none -z-10 bg-white dark:bg-slate-950 transition-colors duration-300">
-          <div className="absolute top-[-10%] left-[-15%] w-[60%] h-[40%] rounded-full bg-purple-200/20 dark:bg-purple-950/10 blur-[120px]" />
-          <div className="absolute top-[25%] right-[-15%] w-[65%] h-[45%] rounded-full bg-blue-100/25 dark:bg-blue-950/10 blur-[150px]" />
-          <div className="absolute top-[50%] left-[10%] w-[55%] h-[35%] rounded-full bg-rose-100/20 dark:bg-rose-950/5 blur-[130px]" />
-        </div>
-      )}
+      <div className="fixed inset-0 w-full h-full -z-10 pointer-events-none overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+        {/* Subtle grid mesh */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(99,102,241,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(99,102,241,0.02)_1px,transparent_1px)] bg-[size:30px_30px]" />
+        
+        {/* Soft premium purple/blue blurred blobs */}
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[55%] rounded-full bg-indigo-500/5 dark:bg-indigo-950/10 blur-[140px] animate-float-slow" />
+        <div className="absolute bottom-[5%] right-[-10%] w-[45%] h-[50%] rounded-full bg-purple-500/5 dark:bg-purple-950/8 blur-[120px] animate-float-medium" />
+        
+        {/* 3-5% world map watermark overlay */}
+        <div className="absolute inset-0 opacity-[0.035] dark:opacity-[0.025] bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center mix-blend-overlay" />
+      </div>
 
       {/* Floating Header */}
       <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/50 dark:border-slate-800/50">
@@ -624,8 +634,7 @@ function MainContent() {
               showToast("Loaded style recommendation! Ready to plan.", "success");
             }} />
 
-            {/* Section 5: Statistics (animated countups) */}
-            <Statistics />
+
 
             {/* Section 6: Testimonials (3 realistic user cards) */}
             <Testimonials />
@@ -684,24 +693,35 @@ function MainContent() {
             </div>
 
             {/* Split Screen 2-column Dashboard */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {(() => {
+              const details = getPremiumDetails(currentItinerary.destination);
+              const breakdown = generateBudgetBreakdown(currentItinerary.estimatedBudget);
               
-              {/* Left Column - Scrollable Schedule list (7 Cols) */}
-              <div className="lg:col-span-7 space-y-6">
-                <ItineraryOverview />
-                <ItineraryDay />
-                <RefinementBar />
-              </div>
+              return (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  {/* Left Column - Scrollable Schedule list (8 Cols) */}
+                  <div className="lg:col-span-8 space-y-6">
+                    <ItineraryOverview />
+                    <ItineraryDay />
+                    <HotelRecommendations hotels={details.hotels} destination={currentItinerary.destination} travelDate={travelDate} guestCount={guestCount} />
+                    <FlightInformation flights={details.flights} destination={currentItinerary.destination} travelDate={travelDate} guestCount={guestCount} />
+                    <PhotoGallery photos={details.gallery} destination={currentItinerary.destination} />
+                  </div>
 
-              {/* Right Column - Sticky Map & Saved Trip list (5 Cols) */}
-              <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
-                <div className="h-[400px] w-full">
-                  <MapSection />
+                  {/* Right Column - Sticky Map & Saved Trip list (4 Cols) */}
+                  <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-20">
+                    <div className="h-[380px] w-full">
+                      <MapSection />
+                    </div>
+                    <WeatherForecast forecast={details.weatherForecast} today={details.weatherToday} />
+                    <BudgetBreakdown breakdown={breakdown} />
+                    <ExportPanel onPDFExport={handlePDFExport} onCopyLink={handleShare} />
+                    <RefinementBar />
+                    <SavedTripsDrawer />
+                  </div>
                 </div>
-                <SavedTripsDrawer />
-              </div>
-
-            </div>
+              );
+            })()}
 
           </div>
         )}

@@ -1,7 +1,11 @@
 import React from 'react';
 import { useTrip } from '../context/TripContext';
-import { Compass, Calendar, DollarSign, Tag, Briefcase, Info, CheckSquare } from 'lucide-react';
+import { 
+  Calendar, DollarSign, Tag, Briefcase, Info, CheckSquare, Sparkles, Star, Users, CloudSun,
+  Plane, Clock, Car, Coins, Languages, CheckCircle2
+} from 'lucide-react';
 import { motion } from 'framer-motion';
+import { getPremiumDetails } from '../utils/premiumDataGenerator';
 
 export default function ItineraryOverview() {
   const { currentItinerary, getProgress } = useTrip();
@@ -16,170 +20,228 @@ export default function ItineraryOverview() {
     summary,
     bestSeason,
     packingChecklist = [],
-    travelTips = [],
     totalCost
   } = currentItinerary;
 
   const progress = getProgress();
+  const details = getPremiumDetails(destination);
 
-  // Budget Level formatting helper
-  const renderBudgetBadge = (budgetStr) => {
-    if (!budgetStr) return 'N/A';
-    const cleanStr = budgetStr.replace(/[₹$,]/g, '').trim();
-    const digit = parseInt(cleanStr);
-    
-    if (!isNaN(digit) && digit <= 5 && cleanStr.length === 1) {
-      const tiers = {
-        1: { name: 'Budget', icon: '₹' },
-        2: { name: 'Economy', icon: '₹₹' },
-        3: { name: 'Moderate', icon: '₹₹₹' },
-        4: { name: 'Premium', icon: '₹₹₹₹' },
-        5: { name: 'Luxury', icon: '₹₹₹₹₹' }
-      };
-      const tier = tiers[digit] || { name: 'Custom', icon: '₹' };
-      return (
-        <div className="glass px-3.5 py-1.5 rounded-xl border border-white/25 text-right">
-          <span className="block text-[8px] text-indigo-100 uppercase font-bold tracking-wider leading-none">{tier.name}</span>
-          <span className="text-xs font-black font-mono tracking-widest text-white block mt-0.5">{tier.icon}</span>
-        </div>
-      );
-    }
-    
-    return (
-      <div className="glass px-3.5 py-1.5 rounded-xl border border-white/25 text-right">
-        <span className="block text-[8px] text-indigo-100 uppercase font-bold tracking-wider leading-none">Budget Level</span>
-        <span className="text-xs font-extrabold text-white block mt-1">{budgetStr}</span>
-      </div>
-    );
+  const getGuestsCount = () => {
+    const type = tripType?.toLowerCase() || '';
+    if (type.includes('solo')) return '1 Guest';
+    if (type.includes('romantic') || type.includes('couple') || type.includes('honeymoon')) return '2 Guests';
+    if (type.includes('family') || type.includes('friends') || type.includes('group')) return '4 Guests';
+    return '2 Guests';
+  };
+
+  const getDynamicRating = () => {
+    if (!destination) return '9.6';
+    const sum = destination.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const ratingVal = 9.2 + (sum % 8) * 0.1;
+    return ratingVal.toFixed(1);
+  };
+
+  // Parse checkmark colors/states for packing list
+  const getChecklistColor = (item) => {
+    const name = item.toLowerCase();
+    if (name.includes('passport') || name.includes('ticket') || name.includes('id')) return 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20';
+    if (name.includes('charger') || name.includes('power') || name.includes('phone')) return 'text-blue-500 bg-blue-500/10 border-blue-500/20';
+    if (name.includes('umbrella') || name.includes('jacket') || name.includes('rain')) return 'text-amber-500 bg-amber-500/10 border-amber-500/20';
+    return 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20';
   };
 
   return (
     <div className="space-y-6">
-      {/* Premium Gradient Header Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-6 text-white shadow-xl dark:shadow-indigo-950/20">
-        {/* Decorative Grid Pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:20px_20px]" />
-        
-        <div className="relative z-10 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-indigo-100 text-xs font-semibold uppercase tracking-wider">
-                <Compass className="h-4.5 w-4.5 animate-spin-slow" />
-                <span>AI-Generated Plan</span>
-              </div>
-              <h2 className="text-3xl font-extrabold tracking-tight mt-1">{destination}</h2>
-              <p className="text-indigo-100 text-sm mt-1">{duration} Days &bull; {tripType}</p>
-            </div>
-            
-            {renderBudgetBadge(estimatedBudget)}
-          </div>
+      {/* Hero Summary Card */}
+      <div className="relative overflow-hidden rounded-[28px] glass-premium p-6 shadow-sm space-y-4">
+        {/* Top Badges & Flags */}
+        <div className="flex items-center gap-2">
+          <span className="bg-indigo-500/10 dark:bg-indigo-500/10 text-indigo-650 dark:text-indigo-400 text-[9px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider flex items-center gap-1 border border-indigo-500/20 shadow-sm">
+            <Sparkles className="h-3 w-3" /> AI Generated
+          </span>
+          <span className="bg-white/60 dark:bg-slate-900/60 px-2.5 py-0.5 rounded-lg text-xs border border-white/40 dark:border-slate-800/40 shadow-sm flex items-center justify-center">
+            {details.flag}
+          </span>
+        </div>
 
-          <p className="text-indigo-50/90 text-sm leading-relaxed max-w-2xl border-l-2 border-white/20 pl-3">
-            {summary}
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+              {destination}
+            </h2>
+            <p className="text-slate-500 dark:text-slate-450 text-xs sm:text-sm mt-1 font-bold">
+              {duration} Days &bull; {tripType}
+            </p>
+          </div>
+          
+          {/* Horizontal Row of Premium Chips */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Score */}
+            <div className="bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 rounded-xl border border-white/50 dark:border-slate-800/40 text-center shadow-sm flex items-center gap-1.5">
+              <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-400" />
+              <span className="text-xs font-black text-slate-850 dark:text-slate-205">{getDynamicRating()}</span>
+            </div>
+
+            {/* Travelers */}
+            <div className="bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 rounded-xl border border-white/50 dark:border-slate-800/40 text-center shadow-sm flex items-center gap-1.5">
+              <Users className="h-3.5 w-3.5 text-indigo-500" />
+              <span className="text-xs font-black text-slate-855 dark:text-slate-200">{getGuestsCount()}</span>
+            </div>
+
+            {/* Weather Chip */}
+            <div className="bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 rounded-xl border border-white/50 dark:border-slate-800/40 text-center shadow-sm flex items-center gap-1.5">
+              <CloudSun className="h-3.5 w-3.5 text-amber-500" />
+              <span className="text-xs font-black text-slate-850 dark:text-slate-205">{details.weatherToday?.temp}</span>
+            </div>
+
+            {/* Budget Badge */}
+            <div className="bg-indigo-500/10 px-3 py-1.5 rounded-xl border border-indigo-500/20 text-center shadow-sm">
+              <span className="text-xs font-black text-indigo-650 dark:text-indigo-400">{estimatedBudget}</span>
+            </div>
+          </div>
+        </div>
+
+        <p className="text-slate-655 dark:text-slate-350 text-xs sm:text-sm leading-relaxed max-w-2xl border-l-2 border-indigo-400 pl-3 font-semibold">
+          {summary}
+        </p>
 
           {/* Real-time Progress Bar */}
           <div className="space-y-2 pt-2">
-            <div className="flex justify-between text-xs font-medium text-indigo-100">
+            <div className="flex justify-between text-xs font-bold text-slate-550 dark:text-slate-400">
               <span>Trip Progress</span>
               <span>{progress}% Completed</span>
             </div>
-            <div className="h-2 w-full bg-white/20 rounded-full overflow-hidden">
+            <div className="h-2 w-full bg-slate-100/50 dark:bg-slate-800/40 rounded-full overflow-hidden">
               <motion.div 
-                className="h-full bg-white rounded-full"
+                className="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full"
                 initial={{ width: 0 }}
                 animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.5, ease: 'easeOut' }}
+                transition={{ duration: 0.8, ease: 'easeOut' }}
               />
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Metadata & Quick Info Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {/* Season & Cost Details */}
-        <div className="glass p-6 rounded-[30px] border border-slate-200/40 dark:border-slate-800/50 space-y-5 shadow-lg relative overflow-hidden group">
-          {/* Top border decoration */}
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 to-purple-500" />
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100/20 shadow-inner">
-              <Calendar className="h-5 w-5" />
-            </div>
-            <h3 className="font-extrabold text-slate-900 dark:text-white tracking-tight">Key Information</h3>
+      {/* Grid of Key Info & Checklist */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+        {/* Compact Key Information (7 Cols) */}
+        <div className="md:col-span-7 glass-premium p-6 rounded-[24px] space-y-4 shadow-sm">
+          <div className="flex items-center gap-2">
+            <Info className="h-4.5 w-4.5 text-indigo-500" />
+            <h3 className="font-bold text-base text-slate-900 dark:text-white tracking-tight">Key Information</h3>
           </div>
-          
-          <div className="space-y-4 text-sm">
-            <div className="flex items-start space-x-3.5 bg-white/40 dark:bg-slate-900/45 p-3 rounded-2xl border border-slate-200/25 dark:border-slate-800/30">
-              <Compass className="h-5 w-5 text-indigo-500 mt-0.5 shrink-0" />
-              <div>
-                <span className="font-bold text-slate-400 dark:text-slate-500 block text-[10px] uppercase tracking-wider">Best Time to Visit</span>
-                <span className="text-slate-800 dark:text-slate-200 font-semibold">{bestSeason}</span>
+
+          <div className="grid grid-cols-2 gap-3.5 text-xs">
+            {/* Season */}
+            <div className="flex items-center gap-2.5 bg-white/30 dark:bg-slate-900/40 p-2.5 rounded-xl border border-white/40 dark:border-slate-850">
+              <Calendar className="h-4 w-4 text-indigo-500 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[9px] text-slate-400 block uppercase font-bold">Best Season</span>
+                <span className="text-slate-800 dark:text-slate-200 font-semibold truncate block">{bestSeason}</span>
               </div>
             </div>
-            
-            <div className="flex items-start space-x-3.5 bg-white/40 dark:bg-slate-900/45 p-3 rounded-2xl border border-slate-200/25 dark:border-slate-800/30">
-              <DollarSign className="h-5 w-5 text-emerald-500 mt-0.5 shrink-0" />
-              <div>
-                <span className="font-bold text-slate-400 dark:text-slate-500 block text-[10px] uppercase tracking-wider">Estimated Total Cost</span>
-                <span className="text-slate-800 dark:text-slate-200 font-semibold">{totalCost || 'Based on local averages'}</span>
+
+            {/* Weather */}
+            <div className="flex items-center gap-2.5 bg-white/30 dark:bg-slate-900/40 p-2.5 rounded-xl border border-white/40 dark:border-slate-850">
+              <CloudSun className="h-4 w-4 text-amber-500 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[9px] text-slate-400 block uppercase font-bold">Weather Outlook</span>
+                <span className="text-slate-800 dark:text-slate-200 font-semibold truncate block">{details.weatherToday?.condition}</span>
+              </div>
+            </div>
+
+            {/* Estimated Cost */}
+            <div className="flex items-center gap-2.5 bg-white/30 dark:bg-slate-900/40 p-2.5 rounded-xl border border-white/40 dark:border-slate-850">
+              <DollarSign className="h-4 w-4 text-emerald-500 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[9px] text-slate-400 block uppercase font-bold">Estimated Cost</span>
+                <span className="text-slate-800 dark:text-slate-200 font-semibold truncate block">{totalCost || 'Based on local averages'}</span>
+              </div>
+            </div>
+
+            {/* Visa */}
+            <div className="flex items-center gap-2.5 bg-white/30 dark:bg-slate-900/40 p-2.5 rounded-xl border border-white/40 dark:border-slate-850">
+              <Plane className="h-4 w-4 text-indigo-500 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[9px] text-slate-400 block uppercase font-bold">Visa Required</span>
+                <span className="text-slate-800 dark:text-slate-200 font-semibold truncate block" title={details.visa}>{details.visa}</span>
+              </div>
+            </div>
+
+            {/* Timezone */}
+            <div className="flex items-center gap-2.5 bg-white/30 dark:bg-slate-900/40 p-2.5 rounded-xl border border-white/40 dark:border-slate-850">
+              <Clock className="h-4 w-4 text-blue-505 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[9px] text-slate-400 block uppercase font-bold">Time Zone</span>
+                <span className="text-slate-800 dark:text-slate-200 font-semibold truncate block">{details.timezone}</span>
+              </div>
+            </div>
+
+            {/* Local Transport */}
+            <div className="flex items-center gap-2.5 bg-white/30 dark:bg-slate-900/40 p-2.5 rounded-xl border border-white/40 dark:border-slate-850">
+              <Car className="h-4 w-4 text-slate-500 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[9px] text-slate-400 block uppercase font-bold">Local Transport</span>
+                <span className="text-slate-800 dark:text-slate-200 font-semibold truncate block">Metro, Cab, Rentals</span>
+              </div>
+            </div>
+
+            {/* Currency */}
+            <div className="flex items-center gap-2.5 bg-white/30 dark:bg-slate-900/40 p-2.5 rounded-xl border border-white/40 dark:border-slate-850">
+              <Coins className="h-4 w-4 text-amber-500 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[9px] text-slate-400 block uppercase font-bold">Currency</span>
+                <span className="text-slate-800 dark:text-slate-200 font-semibold truncate block">{details.currency}</span>
+              </div>
+            </div>
+
+            {/* Language */}
+            <div className="flex items-center gap-2.5 bg-white/30 dark:bg-slate-900/40 p-2.5 rounded-xl border border-white/40 dark:border-slate-850">
+              <Languages className="h-4 w-4 text-purple-550 shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[9px] text-slate-400 block uppercase font-bold">Language</span>
+                <span className="text-slate-800 dark:text-slate-200 font-semibold truncate block">{details.language}</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Travel Packing Checklist */}
-        <div className="glass p-6 rounded-[30px] border border-slate-200/40 dark:border-slate-800/50 space-y-5 shadow-lg relative overflow-hidden group">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-purple-500 to-pink-500" />
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-100/20 shadow-inner">
-              <Briefcase className="h-5 w-5" />
+        {/* Travel Packing Checklist (5 Cols) */}
+        <div className="md:col-span-5 glass-premium p-6 rounded-[24px] space-y-4 shadow-sm flex flex-col justify-between">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Briefcase className="h-4.5 w-4.5 text-purple-500" />
+              <h3 className="font-bold text-base text-slate-900 dark:text-white tracking-tight">Checklist</h3>
             </div>
-            <h3 className="font-extrabold text-slate-900 dark:text-white tracking-tight">Packing Checklist</h3>
-          </div>
 
-          <div className="max-h-[145px] overflow-y-auto pr-1">
-            {packingChecklist.length > 0 ? (
-              <div className="grid grid-cols-1 gap-2">
-                {packingChecklist.map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 bg-white/40 dark:bg-slate-900/45 px-3 py-2 rounded-xl border border-slate-200/25 dark:border-slate-800/30">
-                    <div className="h-4.5 w-4.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
-                      <CheckSquare className="h-3 w-3 text-emerald-500" />
+            <div className="max-h-[160px] overflow-y-auto pr-1 space-y-2">
+              {packingChecklist.length > 0 ? (
+                packingChecklist.map((item, idx) => {
+                  const checkStyle = getChecklistColor(item);
+                  return (
+                    <div key={idx} className="flex items-center gap-2.5 bg-white/30 dark:bg-slate-900/40 px-3 py-2 rounded-xl border border-white/40 dark:border-slate-850">
+                      <div className={`h-4.5 w-4.5 rounded-full border flex items-center justify-center shrink-0 ${checkStyle}`}>
+                        <span className="text-[8px] font-black">✓</span>
+                      </div>
+                      <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold truncate">{item}</span>
                     </div>
-                    <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold">{item}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-slate-400">No specific packing list needed.</p>
-            )}
+                  );
+                })
+              ) : (
+                <p className="text-xs text-slate-450 italic">No specific packing checklist required.</p>
+              )}
+            </div>
           </div>
+
+          {/* Checklist Footer Score */}
+          {packingChecklist.length > 0 && (
+            <div className="pt-3 border-t border-slate-100/55 dark:border-slate-800/40 flex items-center justify-between text-[11px] font-bold text-slate-455">
+              <span>Items Checked</span>
+              <span>{Math.round(progress)}% Completed</span>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Expert Local Tips */}
-      {travelTips.length > 0 && (
-        <div className="glass p-6 rounded-[30px] border border-slate-200/40 dark:border-slate-800/50 space-y-5 shadow-lg relative overflow-hidden group">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-pink-500 to-orange-400" />
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-pink-50 dark:bg-pink-950/40 text-pink-600 dark:text-pink-400 flex items-center justify-center border border-pink-100/20 shadow-inner">
-              <Info className="h-5 w-5" />
-            </div>
-            <h3 className="font-extrabold text-slate-900 dark:text-white tracking-tight">Local Tips & Insights</h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {travelTips.map((tip, idx) => (
-              <div key={idx} className="bg-white/45 dark:bg-slate-900/45 p-4.5 rounded-2xl border border-slate-200/20 dark:border-slate-800/30 flex gap-3">
-                <span className="flex items-center justify-center h-6.5 w-6.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-650 dark:text-indigo-400 font-black text-xs shrink-0 shadow-sm border border-indigo-100/20 mt-0.5">
-                  {idx + 1}
-                </span>
-                <p className="text-xs text-slate-650 dark:text-slate-350 leading-relaxed font-semibold">{tip}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

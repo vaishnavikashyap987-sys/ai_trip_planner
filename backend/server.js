@@ -250,8 +250,33 @@ function generateMockItinerary(destination, duration, budget, tripType) {
 
   const travelTips = [...(matchedData.tips || defaultData.tips)];
 
+  // Dynamic budget mapping based on destination name
+  let resolvedBudget = budget;
+  if (!resolvedBudget || resolvedBudget === '₹15,000') {
+    const key = cleanDest;
+    if (/(paris|france|rome|italy|amsterdam|netherlands|europe)/i.test(key)) {
+      resolvedBudget = `€${daysCount * 180}`;
+    } else if (/(swiss|switzerland|alps|zermatt)/i.test(key)) {
+      resolvedBudget = `CHF ${daysCount * 220}`;
+    } else if (/(tokyo|japan|kyoto)/i.test(key)) {
+      resolvedBudget = `¥${daysCount * 15000}`;
+    } else if (/(bali|indonesia)/i.test(key)) {
+      resolvedBudget = `Rp ${(daysCount * 1200000).toLocaleString()}`;
+    } else if (/(london|uk|england)/i.test(key)) {
+      resolvedBudget = `£${daysCount * 150}`;
+    } else if (/(dubai|uae|abudhabi)/i.test(key)) {
+      resolvedBudget = `AED ${daysCount * 450}`;
+    } else if (/(kashmir|srinagar|gulmarg|leh|ladakh)/i.test(key)) {
+      resolvedBudget = `₹${(daysCount * 6000).toLocaleString()}`;
+    } else if (/(goa|kerala|udaipur|jaipur|shimla|manali)/i.test(key)) {
+      resolvedBudget = `₹${(daysCount * 4500).toLocaleString()}`;
+    } else {
+      resolvedBudget = `₹${(daysCount * 4000).toLocaleString()}`;
+    }
+  }
+
   // Custom budget tips adjustment
-  const lowerBudget = budget.toLowerCase();
+  const lowerBudget = resolvedBudget.toLowerCase();
   const isHighBudget = lowerBudget.includes('50,000') || lowerBudget.includes('1,00,000') || lowerBudget.includes('luxury') || lowerBudget.includes('premium');
   const isLowBudget = lowerBudget.includes('5,000') || lowerBudget.includes('10,000') || lowerBudget.includes('budget') || lowerBudget.includes('low');
 
@@ -262,6 +287,43 @@ function generateMockItinerary(destination, duration, budget, tripType) {
     travelTips.push('Look for dormitory hostels or homestays to keep accommodation costs low.');
     travelTips.push('Rent a local two-wheeler or walk to skip high taxi fares.');
   }
+
+  // Determine currency and cost factor relative to INR base
+  let currencySymbol = '₹';
+  let costFactor = 1;
+  if (resolvedBudget.includes('€')) { currencySymbol = '€'; costFactor = 0.01; }
+  else if (resolvedBudget.includes('CHF')) { currencySymbol = 'CHF '; costFactor = 0.012; }
+  else if (resolvedBudget.includes('¥')) { currencySymbol = '¥'; costFactor = 1.5; }
+  else if (resolvedBudget.includes('Rp')) { currencySymbol = 'Rp '; costFactor = 150; }
+  else if (resolvedBudget.includes('£')) { currencySymbol = '£'; costFactor = 0.009; }
+  else if (resolvedBudget.includes('AED')) { currencySymbol = 'AED '; costFactor = 0.04; }
+  else if (resolvedBudget.includes('$')) { currencySymbol = '$'; costFactor = 0.012; }
+
+  const getRealisticCost = (category, isHigh, isLow) => {
+    let base = 250;
+    if (category === 'Food') base = 300;
+    else if (category === 'Adventure') base = 600;
+    else if (category === 'Relaxation') base = 150;
+    else if (category === 'Shopping') base = 400;
+
+    let multiplier = 1;
+    if (isHigh) multiplier = 2;
+    if (isLow) multiplier = 0.4;
+
+    let finalCost = base * multiplier * costFactor;
+
+    // Round logically based on currency size
+    if (currencySymbol.includes('Rp')) {
+      return Math.round(finalCost / 10000) * 10000 || 10000;
+    } else if (currencySymbol.includes('¥')) {
+      return Math.round(finalCost / 100) * 100 || 100;
+    } else if (currencySymbol === '₹') {
+      return Math.round(finalCost / 50) * 50 || 50;
+    } else {
+      // Small currency like USD, Euro, CHF, GBP
+      return Math.round(finalCost / 5) * 5 || 5; 
+    }
+  };
 
   const itinerary = [];
   for (let d = 1; d <= daysCount; d++) {
@@ -277,7 +339,7 @@ function generateMockItinerary(destination, duration, budget, tripType) {
       time: '09:00 AM',
       place: morningPlace.name.includes(destName) ? morningPlace.name : `${morningPlace.name} in ${destName}`,
       description: morningPlace.desc,
-      cost: isHighBudget ? Math.floor(Math.random() * 800) + 400 : (isLowBudget ? Math.floor(Math.random() * 100) : Math.floor(Math.random() * 300) + 100),
+      cost: getRealisticCost(morningPlace.cat, isHighBudget, isLowBudget),
       duration: '2 hours',
       category: morningPlace.cat,
       coordinates: { lat: baseCoords.lat + (Math.random() - 0.5) * 0.04, lng: baseCoords.lng + (Math.random() - 0.5) * 0.04 }
@@ -287,7 +349,7 @@ function generateMockItinerary(destination, duration, budget, tripType) {
       time: '01:30 PM',
       place: afternoonPlace.name.includes(destName) ? afternoonPlace.name : `${afternoonPlace.name} in ${destName}`,
       description: afternoonPlace.desc,
-      cost: isHighBudget ? Math.floor(Math.random() * 1000) + 600 : (isLowBudget ? Math.floor(Math.random() * 150) + 50 : Math.floor(Math.random() * 400) + 200),
+      cost: getRealisticCost(afternoonPlace.cat, isHighBudget, isLowBudget),
       duration: '1.5 hours',
       category: afternoonPlace.cat,
       coordinates: { lat: baseCoords.lat + (Math.random() - 0.5) * 0.04, lng: baseCoords.lng + (Math.random() - 0.5) * 0.04 }
@@ -297,7 +359,7 @@ function generateMockItinerary(destination, duration, budget, tripType) {
       time: '05:00 PM',
       place: eveningPlace.name.includes(destName) ? eveningPlace.name : `${eveningPlace.name} in ${destName}`,
       description: eveningPlace.desc,
-      cost: isHighBudget ? Math.floor(Math.random() * 800) + 300 : (isLowBudget ? Math.floor(Math.random() * 100) : Math.floor(Math.random() * 200) + 100),
+      cost: getRealisticCost(eveningPlace.cat, isHighBudget, isLowBudget),
       duration: '3 hours',
       category: eveningPlace.cat,
       coordinates: { lat: baseCoords.lat + (Math.random() - 0.5) * 0.04, lng: baseCoords.lng + (Math.random() - 0.5) * 0.04 }
@@ -311,23 +373,23 @@ function generateMockItinerary(destination, duration, budget, tripType) {
   }
 
   // Calculate dynamic total cost
-  let totalINR = 0;
+  let totalCostSum = 0;
   itinerary.forEach(day => {
     day.activities.forEach(act => {
-      totalINR += act.cost;
+      totalCostSum += act.cost;
     });
   });
 
   return {
     destination: destName,
     duration: daysCount,
-    estimatedBudget: budget || 'N/A',
+    estimatedBudget: resolvedBudget,
     tripType: tripType || 'Leisure',
     summary: `A lovely ${daysCount}-day trip to ${destName} configured as a ${tripType || 'custom'} trip. Enjoy curated sights, local culinary experiences, and exciting spots.`,
     bestSeason: 'October to March (Recommended)',
     packingChecklist: packingList.slice(0, 5),
     travelTips: travelTips.slice(0, 5),
-    totalCost: `₹${totalINR} approx. per person`,
+    totalCost: `${currencySymbol}${totalCostSum.toLocaleString()} approx. per person`,
     itinerary
   };
 }
@@ -381,7 +443,59 @@ The JSON structure MUST follow this exact schema:
   ]
 }
 
-Ensure the latitude and longitude coordinates are reasonably accurate and distinct for each place in the destination, allowing Leaflet map rendering.`;
+Ensure the latitude and longitude coordinates are reasonably accurate and distinct for each place in the destination, allowing Leaflet map rendering.
+
+## REALISTIC TRAVEL DATA (Very Important)
+
+Use realistic and destination-specific travel information.
+
+Do NOT generate random or placeholder prices.
+
+Every price, hotel rate, transportation cost, attraction ticket, and food estimate should closely match real-world averages for the selected destination.
+
+Examples:
+
+For Paris:
+• Eiffel Tower Ticket: ~€23
+• Louvre Museum: ~€22
+• Metro Day Pass: ~€12
+• Budget Hotel: €90–120/night
+• Mid-range Hotel: €180–250/night
+• Coffee: €4–6
+• Lunch: €15–25
+• Dinner: €30–50
+• Airport Taxi: €55–65
+
+For Switzerland:
+• Budget Hotel: CHF 120–180/night
+• Train Pass: CHF 50–80/day
+• Coffee: CHF 5–7
+
+For Japan:
+• Capsule Hotel: ¥4,000–8,000/night
+• JR Pass (if applicable)
+• Local Metro Fare: ¥180–350
+
+For Goa:
+• Budget Hotel: ₹1,500–3,000/night
+• Scooter Rental: ₹400–700/day
+• Seafood Meal: ₹500–1,000
+
+For Bali:
+• Villa: ₹4,000–8,000/night
+• Scooter Rental: ₹300–500/day
+• Meal: ₹300–800
+
+Display prices in the local currency or the user's preferred currency, and ensure all calculations (hotels, food, transport, attractions, flights, and total trip budget) are internally consistent.
+
+The estimated total trip cost should be the sum of all individual expenses instead of a random number.
+
+Avoid placeholder values like:
+❌ ₹1561
+❌ ₹9999
+❌ ₹42,500 (unless it matches the calculated breakdown)
+
+Every cost shown on the page should feel believable and match actual travel expenses.`;
 
 // Dynamic Destination Extractor Helper
 function extractDestination(prompt) {
@@ -401,11 +515,14 @@ function extractDestination(prompt) {
     return rawDest.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
   }
   
-  // 3. Fallback to matching words from prompt, ignoring common stopwords
   const stopwords = new Set([
     'plan', 'trip', 'vacation', 'itinerary', 'day', 'days', 'budget', 'under', 
     'with', 'friends', 'family', 'solo', 'couple', 'romantic', 'the', 'a', 
-    'an', 'of', 'for', 'to', 'in', 'on', 'at', 'by', 'under', 'group', 'low', 'travel'
+    'an', 'of', 'for', 'to', 'in', 'on', 'at', 'by', 'group', 'low', 'travel',
+    'luxury', 'escape', 'adventure', 'getaway', 'cultural', 'traditional', 'heritage',
+    'modernity', 'art', 'elegance', 'scenic', 'tropical', 'relaxation', 'explore', 'style', 'styles',
+    'city', 'cities', 'tour', 'tours', 'visit', 'visits', 'go', 'going', 'place', 'places', 'landmark',
+    'landmarks', 'spot', 'spots', 'attraction', 'attractions', 'vacations', 'getaways', 'excursion', 'excursions'
   ]);
   const words = prompt.match(/\b[a-zA-Z]+\b/g) || [];
   for (const w of words) {
@@ -559,11 +676,45 @@ app.post('/api/refine-trip', async (req, res) => {
           }
         });
       });
+    } else if (lowerPrompt.includes('beach') || lowerPrompt.includes('museum')) {
+      updatedItinerary.itinerary.forEach(day => {
+        day.activities.forEach(act => {
+          if (act.place.toLowerCase().includes('museum') || act.category === 'Sightseeing') {
+            act.place = 'Sunny Beach Resort';
+            act.description = 'Relax by the ocean, enjoy beach volleyball, and sip coconut water.';
+            act.category = 'Relaxation';
+          }
+        });
+      });
+      updatedItinerary.summary = 'Updated itinerary to include more relaxing beach vibes instead of museums.';
+    } else if (lowerPrompt.includes('regenerate') || lowerPrompt.includes('day 2')) {
+      if (updatedItinerary.itinerary.length >= 2) {
+        updatedItinerary.itinerary[1].theme = 'A Brand New Adventure';
+        updatedItinerary.itinerary[1].activities = [
+          { place: 'Surprise Secret Spot', time: '10:00 AM', duration: '2h', category: 'Adventure', cost: 300, description: 'Newly generated AI activity.' },
+          { place: 'Pop-up Local Cafe', time: '01:00 PM', duration: '1h', category: 'Food', cost: 150, description: 'Taste something completely new and exciting.' },
+          { place: 'Regenerated Landmark', time: '03:30 PM', duration: '3h', category: 'Sightseeing', cost: 100, description: 'Brand new sightseeing location added by AI.' }
+        ];
+      }
+      updatedItinerary.summary = 'Regenerated Day 2 with fresh new activities based on your request.';
     } else {
-      // General note added
+      // General fallback to show the user SOMETHING changed based on their custom prompt
+      if (updatedItinerary.itinerary.length > 0 && updatedItinerary.itinerary[0].activities.length > 0) {
+        updatedItinerary.itinerary[0].activities[0] = {
+          place: 'AI Custom Generation ✨',
+          time: '09:00 AM',
+          duration: 'Flexible',
+          category: 'Sightseeing',
+          cost: 500,
+          description: `Based on your request: "${prompt}". (Note: Add Gemini API key for true AI intelligence!)`
+        };
+      }
+      updatedItinerary.summary = `Custom Refinement: "${prompt}"`;
       updatedItinerary.travelTips.push(`Refined: ${prompt}`);
     }
 
+    // Add a small delay to simulate AI processing time
+    await new Promise(resolve => setTimeout(resolve, 800));
     return res.json(updatedItinerary);
   }
 

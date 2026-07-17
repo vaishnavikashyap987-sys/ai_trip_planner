@@ -24,7 +24,7 @@ export default function RefinementBar() {
   ];
 
   return (
-    <div className="glass p-5 rounded-2xl border border-slate-200/50 dark:border-slate-800/50 space-y-4">
+    <div className="glass-premium p-5 rounded-[24px] space-y-4 shadow-sm">
       <div className="flex items-center space-x-2 text-slate-900 dark:text-slate-100">
         <Sparkles className="h-5 w-5 text-indigo-500 shrink-0" />
         <h3 className="font-bold text-base">Refine This Itinerary</h3>
@@ -64,8 +64,11 @@ export default function RefinementBar() {
             key={idx}
             type="button"
             disabled={refineLoading}
-            onClick={() => setRefinePrompt(sug)}
-            className="px-2.5 py-1 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-xs font-medium transition-all"
+            onClick={() => {
+              setRefinePrompt(sug);
+              refineTrip(sug);
+            }}
+            className="px-2.5 py-1 bg-white/40 dark:bg-slate-900/40 border border-white/50 dark:border-slate-800/50 text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-900/60 rounded-lg text-xs font-medium transition-all shadow-sm"
           >
             {sug}
           </button>

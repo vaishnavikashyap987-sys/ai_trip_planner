@@ -116,7 +116,7 @@ export default function ItineraryDay() {
   return (
     <div className="space-y-6">
       {/* Search & Filter Header Bar */}
-      <div className="glass p-4 rounded-2xl border border-slate-200/50 dark:border-slate-800/50 flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div className="glass-premium p-4 rounded-[20px] flex flex-col md:flex-row gap-4 items-center justify-between shadow-sm">
         <div className="relative w-full md:max-w-xs">
           <Search className="absolute left-3 top-2.5 h-4.5 w-4.5 text-slate-400" />
           <input 
@@ -124,7 +124,7 @@ export default function ItineraryDay() {
             placeholder="Search activities or notes..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200 placeholder-slate-400"
+            className="w-full pl-10 pr-4 py-2 text-sm bg-white/40 dark:bg-slate-900/50 border border-white/40 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200 placeholder-slate-400"
           />
         </div>
 
@@ -135,10 +135,10 @@ export default function ItineraryDay() {
               <button
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                   categoryFilter === cat 
-                    ? 'bg-indigo-600 text-white shadow-sm' 
-                    : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
+                    ? 'bg-indigo-650 text-white shadow-sm' 
+                    : 'bg-white/30 dark:bg-slate-900/40 text-slate-650 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800 border border-white/20 dark:border-slate-800/40'
                 }`}
               >
                 {cat}
@@ -202,10 +202,10 @@ export default function ItineraryDay() {
             <div 
               key={day.dayNumber} 
               id={`day-accordion-${day.dayNumber}`}
-              className={`glass rounded-2xl border transition-all duration-300 overflow-hidden ${
+              className={`glass-premium rounded-[24px] border transition-all duration-350 overflow-hidden shadow-sm ${
                 activeDay === day.dayNumber 
-                  ? 'border-indigo-500/60 ring-2 ring-indigo-500/5' 
-                  : 'border-slate-200/50 dark:border-slate-800/50'
+                  ? 'border-indigo-500/50 ring-4 ring-indigo-500/5' 
+                  : 'border-white/20 dark:border-slate-800/40'
               }`}
             >
               {/* Accordion Header */}
@@ -214,14 +214,13 @@ export default function ItineraryDay() {
                 className="p-5 flex items-center justify-between cursor-pointer bg-slate-50/50 dark:bg-slate-900/30 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-all select-none"
               >
                 <div className="flex items-center space-x-3.5">
-                  <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-extrabold text-sm shadow-sm">
-                    Day {day.dayNumber}
+                  <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-black text-sm border border-indigo-550/10">
+                    D{day.dayNumber}
                   </span>
                   <div>
-                    <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">{day.theme}</h3>
-                    <p className="text-xs text-slate-400 dark:text-slate-500">
-                      {filteredActivities.length} {filteredActivities.length === 1 ? 'activity' : 'activities'} listed
-                      {day.activities.length !== filteredActivities.length && ' (filtered)'}
+                    <h3 className="font-bold text-slate-905 dark:text-slate-100 text-base">{day.theme}</h3>
+                    <p className="text-[10px] text-slate-400 uppercase font-black tracking-wider">
+                      {filteredActivities.length} {filteredActivities.length === 1 ? 'activity' : 'activities'}
                     </p>
                   </div>
                 </div>
@@ -244,7 +243,10 @@ export default function ItineraryDay() {
                     exit={{ height: 0 }}
                     transition={{ duration: 0.25, ease: 'easeInOut' }}
                   >
-                    <div className="p-5 border-t border-slate-100 dark:border-slate-800 bg-white/30 dark:bg-slate-900/10 space-y-4">
+                    <div className="p-6 border-t border-white/20 dark:border-slate-800/40 bg-white/10 dark:bg-slate-900/5 space-y-6 pl-8 relative">
+                      {/* Vertical timeline line */}
+                      <div className="absolute left-6.5 top-5 bottom-5 w-[1.5px] bg-slate-200 dark:bg-slate-800 pointer-events-none" />
+
                       {filteredActivities.length === 0 ? (
                         <div className="text-center py-6 text-slate-400 text-xs">
                           No activities match your filter.
@@ -260,35 +262,34 @@ export default function ItineraryDay() {
                           const isEditing = editingAct === editKey;
                           const showNotes = !!openNotes[editKey];
 
-                          return (
+                           return (
                             <motion.div
                               key={act.place + index}
                               layout
                               onClick={() => setSelectedActivity(act)}
-                              className={`relative group flex gap-4 p-4 rounded-xl border transition-all select-none cursor-pointer ${
+                              className={`relative group flex gap-4 p-4.5 rounded-xl border transition-all select-none cursor-pointer hover-lift ${
                                 isSelected 
-                                  ? 'bg-slate-50 dark:bg-slate-900/60 border-indigo-500 dark:border-indigo-400 shadow-sm ring-1 ring-indigo-500/20' 
-                                  : 'bg-slate-50/50 dark:bg-slate-900/20 border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-900/40 hover:border-slate-200 dark:hover:border-slate-800'
+                                  ? 'bg-white/60 dark:bg-slate-900/50 border-indigo-500 dark:border-indigo-400 shadow-sm ring-1 ring-indigo-500/20' 
+                                  : 'bg-white/30 dark:bg-slate-900/20 border-white/35 dark:border-slate-800/40 hover:bg-white/45 dark:hover:bg-slate-900/30'
                               } ${isCompleted ? 'opacity-65' : ''}`}
                             >
-                              {/* Left Timeline Indicator */}
-                              <div className="flex flex-col items-center shrink-0">
+                              {/* Absolute Timeline Checkbox Dot */}
+                              <div className="absolute left-[-29px] top-6.5 z-20 shrink-0">
                                 <button 
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     toggleCompleted(day.dayNumber, index);
                                   }}
-                                  className="focus:outline-none"
+                                  className="focus:outline-none bg-white dark:bg-slate-900 rounded-full border border-slate-200 dark:border-slate-800 flex items-center justify-center p-0.5"
                                 >
                                   <CheckCircle2 
-                                    className={`h-5 w-5 transition-all ${
+                                    className={`h-4 w-4 transition-all ${
                                       isCompleted 
                                         ? 'text-emerald-500 fill-emerald-500/10' 
                                         : 'text-slate-300 dark:text-slate-700 hover:text-indigo-500'
                                     }`} 
                                   />
                                 </button>
-                                <div className="w-0.5 h-full bg-slate-200 dark:bg-slate-800 mt-2" />
                               </div>
 
                               {/* Middle Activity Content */}
@@ -497,7 +498,7 @@ export default function ItineraryDay() {
                                   </div>
 
                                   {/* Reordering Up/Down */}
-                                  <div className="flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 transition-all duration-200">
+                                  <div className="flex flex-col gap-0.5 opacity-70 group-hover:opacity-100 transition-all duration-200">
                                     <button 
                                       disabled={index === 0}
                                       onClick={(e) => {
@@ -521,7 +522,7 @@ export default function ItineraryDay() {
                                   </div>
 
                                   {/* CRUD utility options */}
-                                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all duration-200">
+                                  <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-all duration-200">
                                     <button 
                                       onClick={(e) => {
                                         e.stopPropagation();
