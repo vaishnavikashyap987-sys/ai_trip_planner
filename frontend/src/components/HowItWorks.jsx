@@ -12,9 +12,6 @@ export default function HowItWorks() {
         
         {/* Header Block */}
         <div className="text-center space-y-3.5 max-w-3xl mx-auto">
-          <div className="inline-block px-3 py-1 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-full text-[10px] font-bold uppercase tracking-wider">
-            Simple Guide
-          </div>
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-tight font-sans">
             Three Steps to Perfect Plans
           </h2>

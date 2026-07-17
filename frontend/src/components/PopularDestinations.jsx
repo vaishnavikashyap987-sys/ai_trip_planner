@@ -76,9 +76,6 @@ export default function PopularDestinations({ onSelectPrompt }) {
         
         {/* Editorial Header */}
         <div className="max-w-3xl mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-indigo-150 dark:border-slate-800 bg-indigo-50/50 dark:bg-slate-900/50 text-[10px] uppercase font-bold tracking-widest text-indigo-600 dark:text-indigo-400">
-            <span>Curated Collections</span>
-          </div>
           <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
             Popular Destinations
           </h2>

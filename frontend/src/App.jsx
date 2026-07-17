@@ -405,11 +405,6 @@ function MainContent() {
                 
                 {/* Left Side Content & Large Glass Search Box */}
                 <div className="lg:col-span-6 space-y-8">
-                  {/* Premium Badge */}
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-indigo-100 dark:border-slate-800/80 bg-indigo-50/50 dark:bg-slate-900/50 text-[10px] uppercase font-bold tracking-widest text-indigo-600 dark:text-indigo-400">
-                    <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-                    <span>Premium AI travel planner</span>
-                  </div>
 
                   {/* Headline */}
                   <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.08] font-sans">
