@@ -6,10 +6,14 @@ import ItineraryOverview from './components/ItineraryOverview';
 import ItineraryDay from './components/ItineraryDay';
 import RefinementBar from './components/RefinementBar';
 import SavedTripsDrawer from './components/SavedTripsDrawer';
-import AttractionsCarousel from './components/AttractionsCarousel';
-import PopularItineraries from './components/PopularItineraries';
-import ValuePropSection from './components/ValuePropSection';
 import HowItWorks from './components/HowItWorks';
+import PopularDestinations from './components/PopularDestinations';
+import TrendingItineraries from './components/TrendingItineraries';
+import WhyAventra from './components/WhyAventra';
+import TravelCategories from './components/TravelCategories';
+import Statistics from './components/Statistics';
+import Testimonials from './components/Testimonials';
+import FAQ from './components/FAQ';
 import Footer from './components/Footer';
 import Logo from './components/Logo';
 import { 
@@ -45,6 +49,36 @@ function MainContent() {
   const [prompt, setPrompt] = useState('');
   const [toast, setToast] = useState(null);
   const [factIndex, setFactIndex] = useState(0);
+
+  const isDarkMode = theme === 'dark' || (theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const fadeColor = isDarkMode ? '15, 23, 42' : '248, 250, 252';
+
+  const heroBgStyle = {
+    backgroundImage: `
+      linear-gradient(
+        90deg,
+        rgba(${fadeColor}, 0.15) 0%,
+        rgba(${fadeColor}, 0.08) 25%,
+        rgba(${fadeColor}, 0.03) 50%,
+        transparent 100%
+      ),
+      radial-gradient(
+        circle at top right,
+        rgba(139, 92, 246, 0.08),
+        transparent 55%
+      ),
+      radial-gradient(
+        circle at bottom left,
+        rgba(99, 102, 241, 0.06),
+        transparent 60%
+      ),
+      url('/bgg.png')
+    `,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center right',
+    backgroundRepeat: 'no-repeat',
+    minHeight: '100vh'
+  };
 
 
   // Cycle facts during loading
@@ -189,16 +223,23 @@ function MainContent() {
 
   return (
     <div className="relative min-h-screen text-slate-850 dark:text-slate-100 font-sans antialiased pb-12 transition-colors duration-300">
-      {/* Full-screen Background Image spanning edge-to-edge */}
-      <div className="fixed inset-0 w-full h-full -z-10 pointer-events-none overflow-hidden">
-        <img 
-          src="/footer.png" 
-          alt="Travel Landscape Background" 
-          className="w-full h-full object-cover object-center" 
-        />
-        {/* Soft responsive overlay, no blur to keep background photo crisp */}
-        <div className="absolute inset-0 bg-white/35 dark:bg-slate-950/65 pointer-events-none" />
-      </div>
+      {/* Dynamic Page-wide Background */}
+      {currentItinerary ? (
+        <div className="fixed inset-0 w-full h-full -z-10 pointer-events-none overflow-hidden">
+          <img 
+            src="/footer.png" 
+            alt="Travel Landscape Background" 
+            className="w-full h-full object-cover object-center" 
+          />
+          <div className="absolute inset-0 bg-white/35 dark:bg-slate-950/65 pointer-events-none" />
+        </div>
+      ) : (
+        <div className="absolute top-0 left-0 right-0 h-[2200px] overflow-hidden pointer-events-none -z-10 bg-white dark:bg-slate-950 transition-colors duration-300">
+          <div className="absolute top-[-10%] left-[-15%] w-[60%] h-[40%] rounded-full bg-purple-200/20 dark:bg-purple-950/10 blur-[120px]" />
+          <div className="absolute top-[25%] right-[-15%] w-[65%] h-[45%] rounded-full bg-blue-100/25 dark:bg-blue-950/10 blur-[150px]" />
+          <div className="absolute top-[50%] left-[10%] w-[55%] h-[35%] rounded-full bg-rose-100/20 dark:bg-rose-950/5 blur-[130px]" />
+        </div>
+      )}
 
       {/* Floating Header */}
       <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/50 dark:border-slate-800/50">
@@ -206,51 +247,51 @@ function MainContent() {
           <Logo className="h-9 w-auto" />
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-8 text-[11px] font-bold tracking-wider text-slate-650 dark:text-slate-300">
+          <nav className="hidden md:flex items-center space-x-8 text-[11px] font-bold tracking-wider text-slate-550 dark:text-slate-350">
             <button 
               onClick={() => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 setCurrentItinerary(null);
               }}
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors uppercase"
+              className="hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors uppercase cursor-pointer"
             >
-              Plan Trip
+              Home
             </button>
             <button 
               onClick={() => {
-                const el = document.getElementById('how-it-works-section');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const el = document.getElementById('destinations-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors uppercase"
+              className="hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors uppercase cursor-pointer"
             >
-              How It Works
+              Destinations
             </button>
             <button 
               onClick={() => {
-                const el = document.getElementById('explore-section');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const el = document.getElementById('trending-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors uppercase"
+              className="hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors uppercase cursor-pointer"
+            >
+              Popular Trips
+            </button>
+            <button 
+              onClick={() => {
+                const el = document.getElementById('categories-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors uppercase cursor-pointer"
             >
               Explore
             </button>
             <button 
               onClick={() => {
-                const el = document.getElementById('attractions-section');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const el = document.getElementById('why-aventra');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors uppercase"
+              className="hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors uppercase cursor-pointer"
             >
-              Attractions
-            </button>
-            <button 
-              onClick={() => {
-                const el = document.getElementById('saved-trips-section') || document.querySelector('[class*="SavedTrips"]');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }}
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors uppercase"
-            >
-              Saved Trips
+              About
             </button>
           </nav>
 
@@ -284,7 +325,7 @@ function MainContent() {
       </header>
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 relative z-10">
+      <main className="w-full relative z-10">
         
         {/* Loading Overlay */}
         <AnimatePresence>
@@ -326,126 +367,281 @@ function MainContent() {
 
         {/* Global Error Banner */}
         {error && (
-          <div className="mb-6 p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-2xl flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <h4 className="font-bold text-rose-900 dark:text-rose-450 text-sm">Failed to generate itinerary</h4>
-              <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5 leading-normal">{error}</p>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+            <div className="mb-6 p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-2xl flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <h4 className="font-bold text-rose-900 dark:text-rose-450 text-sm">Failed to generate itinerary</h4>
+                <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5 leading-normal">{error}</p>
+              </div>
+              <button
+                onClick={() => generateTrip(prompt || "Goa trip")}
+                className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all"
+              >
+                Retry
+              </button>
             </div>
-            <button
-              onClick={() => generateTrip(prompt || "Goa trip")}
-              className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all"
-            >
-              Retry
-            </button>
           </div>
         )}
 
         {/* LANDING PAGE (No itinerary generated yet) */}
         {!currentItinerary ? (
-          <div className="space-y-12 py-8 max-w-4xl mx-auto px-6">
-            {/* Travel Hero Header */}
-            <div className="text-center space-y-4">
+          <div className="w-full space-y-0">
+            {/* World-Class Hero Section Background Wrapper */}
+            <div style={heroBgStyle} className="w-full flex items-center transition-colors duration-300">
+              {/* World-Class Hero Section */}
+              <div className="pt-8 pb-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                {/* Left Side Content & Large Glass Search Box */}
+                <div className="lg:col-span-6 space-y-8">
+                  {/* Premium Badge */}
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-indigo-100 dark:border-slate-800/80 bg-indigo-50/50 dark:bg-slate-900/50 text-[10px] uppercase font-bold tracking-widest text-indigo-600 dark:text-indigo-400">
+                    <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+                    <span>Premium AI travel planner</span>
+                  </div>
 
-              <motion.h1
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.15 }}
-                className="text-4xl sm:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 dark:from-white dark:via-indigo-100 dark:to-slate-200 bg-clip-text text-transparent leading-none font-sans"
-              >
-                Your next journey,<br/>drawn in seconds.
-              </motion.h1>
+                  {/* Headline */}
+                  <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.08] font-sans">
+                    Your next journey,<br/>
+                    <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">drawn in seconds.</span>
+                  </h1>
 
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                className="text-base sm:text-lg text-slate-700 dark:text-slate-350 max-w-xl mx-auto leading-relaxed font-semibold"
-              >
-                Specify your destination, style, and budget limits, and watch AventraAI build a day-by-day interactive map and activities outline.
-              </motion.p>
-            </div>
+                  {/* Description */}
+                  <p className="text-base sm:text-lg text-slate-800 dark:text-slate-105 leading-relaxed font-bold">
+                    Specify your destination, style, and budget limits, and watch Aventra build a day-by-day interactive map and activities outline.
+                  </p>
 
-            {/* Main Prompt Form */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              className="bg-white/70 dark:bg-slate-900/70 backdrop-blur-md p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 shadow-2xl"
-            >
-              <form onSubmit={handleGenerate} className="space-y-4">
-                <div className="relative">
-                  <textarea
-                    rows="4"
-                    value={prompt}
-                    onChange={(e) => setPrompt(e.target.value)}
-                    placeholder="Tell us about your dream trip... (e.g. Plan a 5-day budget trip to Goa with friends under ₹20,000, or a family vacation to Himachal)"
-                    className="w-full p-4 bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-850 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-850 dark:text-slate-100 text-sm leading-relaxed placeholder-slate-500 resize-none"
-                  />
-                  <div className="absolute right-3.5 bottom-3 text-[10px] text-slate-400 select-none">
-                    {prompt.length} characters
+                  {/* Large Glassmorphism Search Area */}
+                  <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl p-6 rounded-[28px] border border-slate-200/80 dark:border-slate-800/80 shadow-2xl shadow-slate-950/15 space-y-4">
+                    <form onSubmit={handleGenerate} className="space-y-4">
+                      <div className="relative">
+                        <textarea
+                          rows="4"
+                          value={prompt}
+                          onChange={(e) => setPrompt(e.target.value)}
+                          placeholder="Tell us about your dream trip... (e.g. Plan a 5-day budget trip to Goa with friends under ₹20,000, or a family vacation to Kashmir)"
+                          className="w-full p-4 bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-650 text-slate-900 dark:text-slate-100 text-xs sm:text-sm leading-relaxed placeholder-slate-500 dark:placeholder-slate-400 resize-none font-semibold shadow-inner"
+                        />
+                        <div className="absolute right-3.5 bottom-3 text-[10px] text-slate-400 font-bold select-none">
+                          {prompt.length} / 300
+                        </div>
+                      </div>
+
+                      {/* Example prompts */}
+                      <div className="space-y-2">
+                        <p className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Example Prompts</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {[
+                            "🏖️ 5 days Bali beach adventure under ₹40k", 
+                            "🏔️ 6 days Swiss Alps glacier tour", 
+                            "🏰 7 days historical Paris culture trip"
+                          ].map((chipPrompt, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setPrompt(chipPrompt)}
+                              className="px-3 py-1.5 bg-slate-100 dark:bg-slate-950/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-slate-200/50 dark:border-slate-800 text-[10px] font-bold text-slate-800 dark:text-slate-200 rounded-xl transition-all cursor-pointer shadow-sm select-none"
+                            >
+                              {chipPrompt}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Footer bar inside card */}
+                      <div className="flex items-center justify-between flex-wrap gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+                        <div className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300 font-bold">
+                          <CheckCircle2 className="h-4.5 w-4.5 text-indigo-500" />
+                          <span>Draggable schedules & maps.</span>
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={!prompt.trim() || loading}
+                          className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-600/10 hover:shadow-indigo-600/20 active:scale-98 transition-all cursor-pointer"
+                        >
+                          <Sparkles className="h-4 w-4" /> Create My Itinerary
+                        </button>
+                      </div>
+                    </form>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between flex-wrap gap-4">
-                  <div className="flex items-center gap-1.5 text-xs text-slate-550 dark:text-slate-400">
-                    <CheckCircle2 className="h-4 w-4 text-indigo-500" />
-                    <span>Always returns structured, interactive plans.</span>
+                {/* Right Side Cinematic visual animations */}
+                <div className="lg:col-span-6 relative h-[500px] flex items-center justify-center">
+                  
+                  {/* Cinematic real travel photo */}
+                  <div className="relative w-full max-w-[420px] h-[380px] rounded-[36px] overflow-hidden shadow-2xl border border-slate-200/25 dark:border-slate-800/40 z-10 group bg-slate-100 dark:bg-slate-900">
+                    <img
+                      src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=800&q=80"
+                      alt="Cinematic Santorini scenery"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 to-transparent pointer-events-none" />
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={!prompt.trim() || loading}
-                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-2xl text-sm font-bold flex items-center gap-1.5 shadow-md shadow-indigo-600/10 hover:shadow-indigo-600/20 active:scale-98 transition-all"
+                  {/* Flight route animated path */}
+                  <svg className="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox="0 0 500 500">
+                    {/* Dotted Bezier path */}
+                    <path
+                      d="M 60 410 Q 250 80 430 180"
+                      fill="none"
+                      stroke="#8B7BFF"
+                      strokeWidth="2.5"
+                      strokeDasharray="6 5"
+                      className="opacity-75"
+                    />
+                    
+                    {/* Glowing Start Pin */}
+                    <circle cx="60" cy="410" r="5" fill="#5B5FEF" className="animate-pulse" />
+                    <circle cx="60" cy="410" r="11" stroke="#5B5FEF" strokeWidth="1.5" fill="none" className="animate-ping" />
+                    
+                    {/* Glowing End Pin */}
+                    <circle cx="430" cy="180" r="5" fill="#FF5E8E" className="animate-pulse" />
+                    <circle cx="430" cy="180" r="11" stroke="#FF5E8E" strokeWidth="1.5" fill="none" className="animate-ping" />
+
+                    {/* Airplane following dotted path */}
+                    <motion.g
+                      animate={{ 
+                        x: [60, 160, 260, 360, 430], 
+                        y: [410, 220, 120, 140, 180], 
+                        rotate: [-65, -35, 10, 25, 45] 
+                      }}
+                      transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
+                    >
+                      <g transform="translate(-10, -10)">
+                        <Plane className="h-5 w-5 text-indigo-600 fill-indigo-650" />
+                      </g>
+                    </motion.g>
+                  </svg>
+
+                  {/* Location label: Start */}
+                  <div className="absolute left-6 bottom-[115px] z-20 bg-slate-900/90 text-white text-[9px] font-bold px-2.5 py-1.2 rounded-xl shadow-md uppercase tracking-wider">
+                    New Delhi (DEL)
+                  </div>
+                  
+                  {/* Location label: End */}
+                  <div className="absolute right-4 top-[135px] z-20 bg-slate-900/90 text-white text-[9px] font-bold px-2.5 py-1.2 rounded-xl shadow-md uppercase tracking-wider">
+                    Paris (CDG)
+                  </div>
+
+                  {/* Floating Destination card (Top Left) */}
+                  <motion.div
+                    animate={{ y: [0, -10, 0] }}
+                    transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+                    className="absolute left-2 top-[30px] z-20 glass px-4 py-2.5 rounded-2xl border border-white/20 dark:border-slate-800/40 shadow-lg flex items-center gap-2"
                   >
-                    <Sparkles className="h-4 w-4" /> Create My Itinerary
-                  </button>
+                    <span className="text-base">🏖️</span>
+                    <div>
+                      <h4 className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">Bali, Indonesia</h4>
+                      <p className="text-[8px] text-slate-400 font-bold mt-0.5">5 Days Escape</p>
+                    </div>
+                  </motion.div>
+
+                  {/* Floating Weather widget (Bottom Right) */}
+                  <motion.div
+                    animate={{ y: [0, -12, 0] }}
+                    transition={{ repeat: Infinity, duration: 4.5, ease: "easeInOut", delay: 0.5 }}
+                    className="absolute right-2 bottom-[30px] z-20 glass px-4 py-2.5 rounded-2xl border border-white/20 dark:border-slate-800/40 shadow-lg flex items-center gap-2.5"
+                  >
+                    <Sun className="h-4.5 w-4.5 text-amber-500 fill-amber-400" />
+                    <div>
+                      <h4 className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">Santorini</h4>
+                      <p className="text-[8px] text-slate-400 font-bold mt-0.5">Sunny • 26°C</p>
+                    </div>
+                  </motion.div>
+
+                  {/* Floating Travel score card (Top Right) */}
+                  <motion.div
+                    animate={{ y: [0, -8, 0] }}
+                    transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut", delay: 0.8 }}
+                    className="absolute right-6 top-[20px] z-20 glass px-4 py-2.5 rounded-2xl border border-white/20 dark:border-slate-800/40 shadow-lg flex items-center gap-2.5"
+                  >
+                    <span className="h-4 w-4 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-450 border border-emerald-500/25 flex items-center justify-center text-[8px] font-bold animate-pulse">✓</span>
+                    <div>
+                      <h4 className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-none">Match Score</h4>
+                      <p className="text-[8px] text-emerald-500 dark:text-emerald-450 font-black mt-0.5">9.8/10 Match</p>
+                    </div>
+                  </motion.div>
+
+                  {/* Floating Budget Card (Bottom Left) */}
+                  <motion.div
+                    animate={{ y: [0, -9, 0] }}
+                    transition={{ repeat: Infinity, duration: 3.8, ease: "easeInOut", delay: 0.3 }}
+                    className="absolute left-6 bottom-[25px] z-20 glass px-4 py-2.5 rounded-2xl border border-white/20 dark:border-slate-800/40 shadow-lg space-y-1.5"
+                  >
+                    <div className="flex justify-between items-center gap-6">
+                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Estimated Budget</span>
+                      <span className="text-[9px] font-black text-slate-850 dark:text-white leading-none">₹35,000</span>
+                    </div>
+                    <div className="h-1.2 w-28 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div className="h-full w-[65%] bg-indigo-500 rounded-full" />
+                    </div>
+                  </motion.div>
                 </div>
-              </form>
-            </motion.div>
 
-            {/* Centered Boxed Content (Value Prop, Popular, Attractions) */}
-            <div className="max-w-4xl mx-auto space-y-12 px-6">
-              {/* Value Proposition Section */}
-              <ValuePropSection />
-
-              {/* How It Works Section */}
-              <HowItWorks />
-
-              {/* Popular Itineraries Section */}
-              <div id="explore-section">
-                <PopularItineraries onSelectPrompt={(promptText) => {
-                  setPrompt(promptText);
-                  const el = document.querySelector('textarea');
-                  if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    el.focus();
-                  }
-                  showToast("Loaded popular itinerary! Ready to generate.", "success");
-                }} />
-              </div>
-
-              {/* Attractions Carousel Section */}
-              <div id="attractions-section">
-                <AttractionsCarousel onSelectPrompt={(promptText) => {
-                  setPrompt(promptText);
-                  const el = document.querySelector('textarea');
-                  if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  }
-                  showToast("Loaded attraction recommendation! Ready to generate.", "success");
-                }} />
               </div>
             </div>
+            </div>
 
-            {/* Saved Trips section if any exist */}
-            <div id="saved-trips-section">
+            {/* Section 1: Popular Destinations */}
+            <PopularDestinations onSelectPrompt={(promptText) => {
+              setPrompt(promptText);
+              const el = document.querySelector('textarea');
+              if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.focus();
+              }
+              showToast("Loaded collection! Ready to plan.", "success");
+            }} />
+
+            {/* How It Works Section */}
+            <HowItWorks />
+
+            {/* Section 2: Trending Itineraries (Horizontal carousel) */}
+            <TrendingItineraries onSelectPrompt={(promptText) => {
+              setPrompt(promptText);
+              const el = document.querySelector('textarea');
+              if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.focus();
+              }
+              showToast("Loaded popular trip! Ready to plan.", "success");
+            }} />
+
+            {/* Section 3: Why Travelers Love Aventra */}
+            <WhyAventra />
+
+            {/* Section 4: Travel Categories (Asymmetrical layout) */}
+            <TravelCategories onSelectPrompt={(promptText) => {
+              setPrompt(promptText);
+              const el = document.querySelector('textarea');
+              if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.focus();
+              }
+              showToast("Loaded style recommendation! Ready to plan.", "success");
+            }} />
+
+            {/* Section 5: Statistics (animated countups) */}
+            <Statistics />
+
+            {/* Section 6: Testimonials (3 realistic user cards) */}
+            <Testimonials />
+
+            {/* Section 7: FAQ (modern accordion) */}
+            <FAQ />
+
+            {/* Saved Trips Drawer if any exist */}
+            <div id="saved-trips-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <SavedTripsDrawer />
             </div>
+
           </div>
         ) : (
           /* ITINERARY VIEWER DASHBOARD (Trip generated!) */
-          <div className="space-y-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-6">
             
             {/* Top Toolbar Actions */}
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-between border-b border-slate-200/50 dark:border-slate-800/50 pb-5">

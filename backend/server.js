@@ -34,7 +34,7 @@ function generateMockItinerary(destination, duration, budget, tripType) {
   const daysCount = parseInt(duration) || 3;
   const destName = destination || 'Destiny';
   
-  // Coordinates helper for some standard destinations, else random offset near Goa/Delhi
+  // Coordinates helper for some standard destinations, else random offset near destination
   const coordsMap = {
     'goa': { lat: 15.2993, lng: 74.1240 },
     'udaipur': { lat: 24.5854, lng: 73.7125 },
@@ -42,7 +42,14 @@ function generateMockItinerary(destination, duration, budget, tripType) {
     'delhi': { lat: 28.7041, lng: 77.1025 },
     'mumbai': { lat: 19.0760, lng: 72.8777 },
     'paris': { lat: 48.8566, lng: 2.3522 },
-    'tokyo': { lat: 35.6762, lng: 139.6503 }
+    'tokyo': { lat: 35.6762, lng: 139.6503 },
+    'kerala': { lat: 10.8505, lng: 76.2711 },
+    'shimla': { lat: 31.1048, lng: 77.1734 },
+    'manali': { lat: 32.2396, lng: 77.1887 },
+    'london': { lat: 51.5074, lng: -0.1278 },
+    'srinagar': { lat: 34.0837, lng: 74.7973 },
+    'agra': { lat: 27.1767, lng: 78.0081 },
+    'jaipur': { lat: 26.9124, lng: 75.7873 }
   };
   
   const cleanDest = destName.toLowerCase().trim();
@@ -54,12 +61,182 @@ function generateMockItinerary(destination, duration, budget, tripType) {
     }
   }
 
-  const mockCategories = ['Sightseeing', 'Food', 'Adventure', 'Relaxation', 'Transit', 'Shopping'];
-  const mockPlaces = [
-    ['Scenic Viewpoint', 'Traditional Café', 'Historical Monument', 'Local Market', 'Beach Side Lounge'],
-    ['Heritage Museum', 'Fine Dining Restaurant', 'Nature Walk Trail', 'Street Shopping Street', 'Sun Downer Spot'],
-    ['Art Gallery', 'Street Food Corner', 'Water Sports Club', 'Botanical Garden', 'Rooftop Bar']
-  ];
+  const destinationsData = {
+    'goa': {
+      places: [
+        { name: 'Calangute Beach', desc: 'Relax at the famous sandy beach. Dip in the ocean and watch the sunset.', cat: 'Relaxation' },
+        { name: 'Fort Aguada', desc: 'Visit the historic 17th-century Portuguese fort and lighthouse overlooking the Arabian Sea.', cat: 'Sightseeing' },
+        { name: 'Basilica of Bom Jesus', desc: 'Explore the UNESCO heritage church containing the mortal remains of St. Francis Xavier.', cat: 'Sightseeing' },
+        { name: 'Brittos Restaurant', desc: 'Savor beachside seafood curries, mocktails, and local Goan bebinca dessert.', cat: 'Food' },
+        { name: 'Dudhsagar Waterfalls Trek', desc: 'Go on a thrilling jeep safari and moderate hike to witness the majestic four-tiered waterfall.', cat: 'Adventure' },
+        { name: 'Anjuna Flea Market', desc: 'Browse colorful stalls offering local clothing, souvenirs, jewelry, and handmade crafts.', cat: 'Shopping' }
+      ],
+      tips: [
+        'Rent a scooter to explore both North and South Goa easily.',
+        'Carry light cotton clothing and sunscreen for the coastal weather.',
+        'Try local beach shacks for fresh fish rawa fry.'
+      ]
+    },
+    'kerala': {
+      places: [
+        { name: 'Munnar Tea Gardens', desc: 'Walk through lush green valleys of tea plantations and breathe fresh mountain air.', cat: 'Sightseeing' },
+        { name: 'Alleppey Houseboat Cruise', desc: 'Drift along the scenic backwaters on a traditional wooden Kettuvallam houseboat.', cat: 'Relaxation' },
+        { name: 'Fort Kochi Chinese Fishing Nets', desc: 'Watch local fishermen operate the iconic giant cantilevered fishing nets along the coastline.', cat: 'Sightseeing' },
+        { name: 'Kerala Sadhya Feast', desc: 'Enjoy a rich traditional vegetarian feast served on a plantain leaf with 20+ curries.', cat: 'Food' },
+        { name: 'Athirappilly Waterfalls', desc: 'Marvel at the "Niagara of India", a spectacular 80-foot waterfall surrounded by rain forests.', cat: 'Adventure' },
+        { name: 'Kovalam Beach Stroll', desc: 'Watch the beautiful red-and-white striped Lighthouse at sunset on the crescent beaches.', cat: 'Relaxation' }
+      ],
+      tips: [
+        'Book houseboats in advance, especially during the peak winter season.',
+        'Buy authentic spices directly from local plantations in Thekkady.',
+        'Carry insect repellent for backwater and forest trails.'
+      ]
+    },
+    'london': {
+      places: [
+        { name: 'Big Ben & Houses of Parliament', desc: 'View the iconic clock tower and the architectural masterpiece of Westminster Palace.', cat: 'Sightseeing' },
+        { name: 'The British Museum', desc: 'Discover world-famous artifacts, including the Rosetta Stone and Egyptian mummies.', cat: 'Sightseeing' },
+        { name: 'Tower Bridge & Tower of London', desc: 'Cross the majestic glass-floored drawbridge and explore the historic royal castle.', cat: 'Sightseeing' },
+        { name: 'Dishoom Restaurant', desc: 'Experience the bustling atmosphere and taste the legendary chicken ruby and house black daal.', cat: 'Food' },
+        { name: 'Hyde Park Boating', desc: 'Rent a rowboat on the Serpentine lake or walk around the peaceful royal gardens.', cat: 'Relaxation' },
+        { name: 'Oxford Street Shopping', desc: 'Browse the major flagship department stores and high-street fashion boutiques.', cat: 'Shopping' }
+      ],
+      tips: [
+        'Get an Oyster card or use contactless card payment for the Tube network.',
+        'Most national museums in London have free general entry admissions.',
+        'Carry a compact umbrella as weather can change unexpectedly.'
+      ]
+    },
+    'paris': {
+      places: [
+        { name: 'Eiffel Tower Summit', desc: 'Ascend to the top deck for breathtaking, panoramic views of the Paris city skyline.', cat: 'Sightseeing' },
+        { name: 'Louvre Museum Art Tour', desc: 'See the legendary Mona Lisa, Venus de Milo, and thousands of historical masterpieces.', cat: 'Sightseeing' },
+        { name: 'Seine River Sunset Cruise', desc: 'Sail past historic bridges, Notre-Dame, and illuminated monuments in the evening.', cat: 'Relaxation' },
+        { name: 'Traditional French Bakery', desc: 'Treat yourself to freshly baked warm butter croissants and colorful sweet macarons.', cat: 'Food' },
+        { name: 'Montmartre & Sacré-Cœur', desc: 'Stroll the cobblestone streets, see the artists, and climb the steps to the white basilica.', cat: 'Sightseeing' },
+        { name: 'Champs-Élysées Walk', desc: 'Walk down the famous avenue toward the massive Arc de Triomphe monument.', cat: 'Shopping' }
+      ],
+      tips: [
+        'Buy museum passes online in advance to bypass long ticket queues.',
+        'Learn basic greetings like "Bonjour" and "Merci" to show politeness to locals.',
+        'Use the Metro transit network to travel between landmarks efficiently.'
+      ]
+    },
+    'tokyo': {
+      places: [
+        { name: 'Shibuya Crossing & Hachiko', desc: 'Experience the world\'s busiest pedestrian intersection and see the faithful dog statue.', cat: 'Sightseeing' },
+        { name: 'Senso-ji Temple Asakusa', desc: 'Walk through the grand Kaminarimon Gate to visit Tokyo\'s oldest buddhist temple.', cat: 'Sightseeing' },
+        { name: 'Shinjuku Gyoen Garden', desc: 'Relax in the beautiful landscaped gardens featuring traditional Japanese bridges.', cat: 'Relaxation' },
+        { name: 'Tsukiji Outer Market Sushi', desc: 'Tuck into incredibly fresh sashimi and grilled tamago skewers at local stalls.', cat: 'Food' },
+        { name: 'Akihabara Electric Town', desc: 'Explore multi-level shops filled with anime merchandise, retro video games, and gadgets.', cat: 'Shopping' },
+        { name: 'Harajuku Takeshita Street', desc: 'Enjoy giant rainbow cotton candy and view colorful kawaii fashion boutiques.', cat: 'Shopping' }
+      ],
+      tips: [
+        'Download a digital SUICA/PASMO transit card on your mobile wallet.',
+        'Carry a small trash bag in your daypack, as street garbage cans are rare.',
+        'Tipping is not customary in Japan and can sometimes be seen as impolite.'
+      ]
+    },
+    'udaipur': {
+      places: [
+        { name: 'City Palace Complex', desc: 'Explore the grand corridors, glass mosaics, and historical museum overlooking Lake Pichola.', cat: 'Sightseeing' },
+        { name: 'Lake Pichola Boat Cruise', desc: 'Enjoy a tranquil boat ride past the glowing white Lake Palace at sunset.', cat: 'Relaxation' },
+        { name: 'Sajjangarh Monsoon Palace', desc: 'Drive up the hilltop sanctuary for stunning panoramic sunset views of Udaipur lakes.', cat: 'Sightseeing' },
+        { name: 'Ambrai Restaurant', desc: 'Dine by the lakeside, enjoying authentic Rajasthani Lal Maans under the stars.', cat: 'Food' },
+        { name: 'Saheliyon-ki-Bari Gardens', desc: 'Relax near marble fountains, lotus pools, and lush green lawns built for royal maidens.', cat: 'Relaxation' },
+        { name: 'Shilpgram Craft Village', desc: 'Discover traditional rural art, handmade pottery, and local folk dance performances.', cat: 'Shopping' }
+      ],
+      tips: [
+        'Hire a local guide at the City Palace to understand the rich Mewar history.',
+        'Take a sunset boat ride from Lal Ghat for the best photographic angles.',
+        'Shop for miniature paintings and traditional bandhani textiles.'
+      ]
+    },
+    'delhi': {
+      places: [
+        { name: 'Qutub Minar Complex', desc: 'Marvel at the 73-meter tall red sandstone tower, a fine example of Indo-Islamic architecture.', cat: 'Sightseeing' },
+        { name: 'Red Fort & Chandni Chowk', desc: 'Visit the majestic Mughal fort, then take a cycle rickshaw ride through bustling spice markets.', cat: 'Sightseeing' },
+        { name: 'India Gate & Rajpath', desc: 'Stroll around the green lawns of the national war memorial monument in the evening.', cat: 'Relaxation' },
+        { name: 'Paranthe Wali Gali', desc: 'Savor hot, deep-fried stuffed flatbreads served with sweet tamarind chutney.', cat: 'Food' },
+        { name: 'Humayun\'s Tomb', desc: 'Explore the gorgeous garden-tomb, which inspired the architecture of the Taj Mahal.', cat: 'Sightseeing' },
+        { name: 'Dilli Haat Market', desc: 'Shop for ethnic handicrafts and taste cuisines from different Indian states.', cat: 'Shopping' }
+      ],
+      tips: [
+        'Use the air-conditioned Delhi Metro to escape traffic and heat.',
+        'Avoid drinking tap water directly; stick to bottled mineral water.',
+        'Dress modestly when visiting active places of worship like Jama Masjid.'
+      ]
+    },
+    'mumbai': {
+      places: [
+        { name: 'Gateway of India', desc: 'Stand before the monumental arch overlooking the harbor next to the iconic Taj Mahal Hotel.', cat: 'Sightseeing' },
+        { name: 'Marine Drive Queens Necklace', desc: 'Sit along the seaside promenade at night and watch the curved streetlights glow.', cat: 'Relaxation' },
+        { name: 'Colaba Causeway Bazaar', desc: 'Bargain for vintage clocks, handicrafts, block-print shirts, and brass jewelry.', cat: 'Shopping' },
+        { name: 'Elco Pani Puri & Vada Pav', desc: 'Savor spicy street-food bites including the legendary Mumbai potato slider (Vada Pav).', cat: 'Food' },
+        { name: 'Elephanta Caves Boat Ride', desc: 'Take a ferry from the Gateway to explore the ancient rock-cut cave temples of Lord Shiva.', cat: 'Adventure' },
+        { name: 'Siddhivinayak Temple', desc: 'Visit the historic temple dedicated to Lord Ganesha to receive traditional sweets.', cat: 'Sightseeing' }
+      ],
+      tips: [
+        'Travel during non-peak hours if taking the Mumbai Local trains.',
+        'Carry a small umbrella or raincoat if visiting during the monsoon season.',
+        'Try local Kala Khatta gola (shaved ice) at Juhu Beach.'
+      ]
+    },
+    'kashmir': {
+      places: [
+        { name: 'Dal Lake Shikara Ride', desc: 'Cruise in a colorful wooden boat past floating vegetable markets and houseboats.', cat: 'Relaxation' },
+        { name: 'Gulmarg Gondola Ride', desc: 'Ascend the world\'s second-highest cable car to witness snowy Himalayan peaks.', cat: 'Adventure' },
+        { name: 'Shalimar & Nishat Gardens', desc: 'Walk through terraced Mughal gardens filled with bright flowerbeds and tall Chinar trees.', cat: 'Sightseeing' },
+        { name: 'Traditional Wazwan Feast', desc: 'Taste the ultimate multi-course mutton meal featuring Gustaba and Rogan Josh.', cat: 'Food' },
+        { name: 'Pahalgam Valley Horse Ride', desc: 'Ride horses through pine forests to see the picturesque Betaab Valley meadows.', cat: 'Adventure' },
+        { name: 'Srinagar Old Market', desc: 'Shop for luxury pashmina shawls, handmade paper mache items, and saffron.', cat: 'Shopping' }
+      ],
+      tips: [
+        'Ensure you have a postpaid mobile connection, as prepaid cards do not work in J&K.',
+        'Hire registered ponies and check fixed government rates before riding.',
+        'Sip hot local Kahwa (saffron almond green tea) to stay warm.'
+      ]
+    },
+    'shimla': {
+      places: [
+        { name: 'Shimla Ridge & Mall Road', desc: 'Walk along the pedestrian-only pine-lined avenue and see the gothic Christ Church.', cat: 'Sightseeing' },
+        { name: 'Kufri Adventure Valley', desc: 'Enjoy hiking, horse riding, and winter snow slide parks on the high mountain slopes.', cat: 'Adventure' },
+        { name: 'Jakhoo Temple Monkey Hill', desc: 'Climb the pine forest path to see the giant 108-foot orange statue of Lord Hanuman.', cat: 'Sightseeing' },
+        { name: 'Local Himachali Cafe', desc: 'Sample traditional Siddu (steamed walnut-stuffed bread) served with ghee and chutney.', cat: 'Food' },
+        { name: 'Toy Train Ride to Kalka', desc: 'Ride the UNESCO heritage narrow-gauge train through mountain tunnels and bridges.', cat: 'Relaxation' },
+        { name: 'Lakkar Bazaar Shopping', desc: 'Browse wooden toys, walking sticks, and hand-woven warm shawls.', cat: 'Shopping' }
+      ],
+      tips: [
+        'Wear shoes with good grip, as streets are steep and can be slippery.',
+        'Avoid carrying open food bags near the Ridge to prevent monkey attention.',
+        'Use the government passenger lift to easily go between the Cart Road and the Mall.'
+      ]
+    }
+  };
+
+  const defaultData = {
+    places: [
+      { name: 'Scenic Viewpoint', desc: `Start the day exploring a beautiful scenic viewpoint in ${destName}.`, cat: 'Sightseeing' },
+      { name: 'Traditional Café', desc: `Delicious lunch at a local café in ${destName}. Taste local specialties.`, cat: 'Food' },
+      { name: 'Historical Landmark', desc: `Stroll through the historic center of ${destName} and take photos.`, cat: 'Sightseeing' },
+      { name: 'Local Market bazaar', desc: `Browse colorful local shops in ${destName} for souvenirs and spices.`, cat: 'Shopping' },
+      { name: 'Nature Walk Trail', desc: 'Enjoy a peaceful walk along nature trails and gardens.', cat: 'Relaxation' },
+      { name: 'Activity Spot', desc: `Experience thrilling sports or local outdoor entertainment in ${destName}.`, cat: 'Adventure' }
+    ],
+    tips: [
+      `Use local public transit or taxis to explore ${destName} efficiently.`,
+      `Taste regional street food at popular, busy stalls for authentic flavors.`,
+      `Book sightseeing passes online to bypass long queues.`
+    ]
+  };
+
+  let matchedData = defaultData;
+  for (const [key, value] of Object.entries(destinationsData)) {
+    if (cleanDest.includes(key)) {
+      matchedData = value;
+      break;
+    }
+  }
 
   const packingList = [
     'Comfortable walking shoes',
@@ -71,50 +248,58 @@ function generateMockItinerary(destination, duration, budget, tripType) {
     'Copies of IDs & travel insurance'
   ];
 
-  const travelTips = [
-    `Use local public transit or rent a two-wheeler to keep the budget within ${budget || 'reasonable limits'}.`,
-    'Eat at local, busy restaurants to experience authentic cuisine at lower costs.',
-    'Carry a small amount of physical cash as remote vendors might have spotty network for digital payments.',
-    'Book sightseeing tickets online in advance to skip long queues and grab discounts.'
-  ];
+  const travelTips = [...(matchedData.tips || defaultData.tips)];
+
+  // Custom budget tips adjustment
+  const lowerBudget = budget.toLowerCase();
+  const isHighBudget = lowerBudget.includes('50,000') || lowerBudget.includes('1,00,000') || lowerBudget.includes('luxury') || lowerBudget.includes('premium');
+  const isLowBudget = lowerBudget.includes('5,000') || lowerBudget.includes('10,000') || lowerBudget.includes('budget') || lowerBudget.includes('low');
+
+  if (isHighBudget) {
+    travelTips.push('Book a private chauffeur-driven vehicle to travel in comfort.');
+    travelTips.push('Stay at a heritage resort or boutique villa for the best experience.');
+  } else if (isLowBudget) {
+    travelTips.push('Look for dormitory hostels or homestays to keep accommodation costs low.');
+    travelTips.push('Rent a local two-wheeler or walk to skip high taxi fares.');
+  }
 
   const itinerary = [];
   for (let d = 1; d <= daysCount; d++) {
     const dayTheme = d === 1 ? 'Arrival & Orientation' : (d === daysCount ? 'Souvenirs & Departure' : `Exploring the Heart of ${destName}`);
     const activities = [];
     
-    // 3 activities per day
-    const morningPlace = mockPlaces[0][(d - 1) % mockPlaces[0].length];
-    const afternoonPlace = mockPlaces[1][(d - 1) % mockPlaces[1].length];
-    const eveningPlace = mockPlaces[2][(d - 1) % mockPlaces[2].length];
+    // Choose 3 places for this day
+    const morningPlace = matchedData.places[(d * 3 - 3) % matchedData.places.length];
+    const afternoonPlace = matchedData.places[(d * 3 - 2) % matchedData.places.length];
+    const eveningPlace = matchedData.places[(d * 3 - 1) % matchedData.places.length];
     
     activities.push({
       time: '09:00 AM',
-      place: `${morningPlace} in ${destName}`,
-      description: `Start the day exploring ${morningPlace}. Enjoy the serene morning atmosphere and take memorable photos.`,
-      cost: Math.floor(Math.random() * 300) + 100,
+      place: morningPlace.name.includes(destName) ? morningPlace.name : `${morningPlace.name} in ${destName}`,
+      description: morningPlace.desc,
+      cost: isHighBudget ? Math.floor(Math.random() * 800) + 400 : (isLowBudget ? Math.floor(Math.random() * 100) : Math.floor(Math.random() * 300) + 100),
       duration: '2 hours',
-      category: 'Sightseeing',
+      category: morningPlace.cat,
       coordinates: { lat: baseCoords.lat + (Math.random() - 0.5) * 0.04, lng: baseCoords.lng + (Math.random() - 0.5) * 0.04 }
     });
 
     activities.push({
       time: '01:30 PM',
-      place: `${afternoonPlace}`,
-      description: `Delicious lunch at ${afternoonPlace}. Taste the local specialty dishes and refresh yourself for the afternoon.`,
-      cost: Math.floor(Math.random() * 400) + 200,
+      place: afternoonPlace.name.includes(destName) ? afternoonPlace.name : `${afternoonPlace.name} in ${destName}`,
+      description: afternoonPlace.desc,
+      cost: isHighBudget ? Math.floor(Math.random() * 1000) + 600 : (isLowBudget ? Math.floor(Math.random() * 150) + 50 : Math.floor(Math.random() * 400) + 200),
       duration: '1.5 hours',
-      category: 'Food',
+      category: afternoonPlace.cat,
       coordinates: { lat: baseCoords.lat + (Math.random() - 0.5) * 0.04, lng: baseCoords.lng + (Math.random() - 0.5) * 0.04 }
     });
 
     activities.push({
       time: '05:00 PM',
-      place: `${eveningPlace} Promenade`,
-      description: `Stroll through the local shops or enjoy outdoor activities at ${eveningPlace}. Ideal time to capture sunset vistas.`,
-      cost: Math.floor(Math.random() * 200) + 100,
+      place: eveningPlace.name.includes(destName) ? eveningPlace.name : `${eveningPlace.name} in ${destName}`,
+      description: eveningPlace.desc,
+      cost: isHighBudget ? Math.floor(Math.random() * 800) + 300 : (isLowBudget ? Math.floor(Math.random() * 100) : Math.floor(Math.random() * 200) + 100),
       duration: '3 hours',
-      category: d % 2 === 0 ? 'Adventure' : 'Relaxation',
+      category: eveningPlace.cat,
       coordinates: { lat: baseCoords.lat + (Math.random() - 0.5) * 0.04, lng: baseCoords.lng + (Math.random() - 0.5) * 0.04 }
     });
 
@@ -125,6 +310,14 @@ function generateMockItinerary(destination, duration, budget, tripType) {
     });
   }
 
+  // Calculate dynamic total cost
+  let totalINR = 0;
+  itinerary.forEach(day => {
+    day.activities.forEach(act => {
+      totalINR += act.cost;
+    });
+  });
+
   return {
     destination: destName,
     duration: daysCount,
@@ -133,8 +326,8 @@ function generateMockItinerary(destination, duration, budget, tripType) {
     summary: `A lovely ${daysCount}-day trip to ${destName} configured as a ${tripType || 'custom'} trip. Enjoy curated sights, local culinary experiences, and exciting spots.`,
     bestSeason: 'October to March (Recommended)',
     packingChecklist: packingList.slice(0, 5),
-    travelTips: travelTips.slice(0, 3),
-    totalCost: `₹${daysCount * 1200} approx. per person`,
+    travelTips: travelTips.slice(0, 5),
+    totalCost: `₹${totalINR} approx. per person`,
     itinerary
   };
 }
@@ -190,6 +383,41 @@ The JSON structure MUST follow this exact schema:
 
 Ensure the latitude and longitude coordinates are reasonably accurate and distinct for each place in the destination, allowing Leaflet map rendering.`;
 
+// Dynamic Destination Extractor Helper
+function extractDestination(prompt) {
+  if (!prompt) return 'Goa';
+  
+  // 1. Check patterns like "trip to [Place]" or "vacation to [Place]" or "visit [Place]" or "explore [Place]" or "in [Place]"
+  const pattern1 = prompt.match(/(?:trip to|vacation to|go to|visit|explore|plan for|in)\s+([a-zA-Z\s]+?)(?:\s+(?:with|under|budget|for|on|\d)|$)/i);
+  if (pattern1 && pattern1[1].trim()) {
+    const rawDest = pattern1[1].trim();
+    return rawDest.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+  }
+  
+  // 2. Check patterns like "[Place] trip" or "[Place] plan" or "[Place] vacation"
+  const pattern2 = prompt.match(/\b([a-zA-Z\s]+?)\s+(?:trip|plan|vacation|itinerary)\b/i);
+  if (pattern2 && pattern2[1].trim()) {
+    const rawDest = pattern2[1].trim();
+    return rawDest.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+  }
+  
+  // 3. Fallback to matching words from prompt, ignoring common stopwords
+  const stopwords = new Set([
+    'plan', 'trip', 'vacation', 'itinerary', 'day', 'days', 'budget', 'under', 
+    'with', 'friends', 'family', 'solo', 'couple', 'romantic', 'the', 'a', 
+    'an', 'of', 'for', 'to', 'in', 'on', 'at', 'by', 'under', 'group', 'low', 'travel'
+  ]);
+  const words = prompt.match(/\b[a-zA-Z]+\b/g) || [];
+  for (const w of words) {
+    const lw = w.toLowerCase();
+    if (!stopwords.has(lw) && w.length > 2) {
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    }
+  }
+  
+  return 'Goa';
+}
+
 // -------------------------------------------------------------
 // POST /api/generate-trip
 // -------------------------------------------------------------
@@ -212,14 +440,7 @@ app.post('/api/generate-trip', async (req, res) => {
     const budgetMatch = prompt.match(/(?:₹|rs\.?|inr|budget of|under|below)\s*([\d,]+)/i) || prompt.match(/\b\d{4,}(?:,\d{3})*\b/);
     const budget = budgetMatch ? `₹${budgetMatch[1] || budgetMatch[0]}` : '₹15,000';
 
-    let destination = 'Goa';
-    const destinations = ['goa', 'udaipur', 'himachal', 'delhi', 'mumbai', 'paris', 'tokyo'];
-    for (const d of destinations) {
-      if (prompt.toLowerCase().includes(d)) {
-        destination = d.charAt(0).toUpperCase() + d.slice(1);
-        break;
-      }
-    }
+    const destination = extractDestination(prompt);
 
     let tripType = 'Budget Adventure';
     if (prompt.toLowerCase().includes('friend')) tripType = 'Friends Trip';
