@@ -6,6 +6,18 @@ export const useTrip = () => useContext(TripContext);
 
 export const TripProvider = ({ children }) => {
   const [currentItinerary, setCurrentItinerary] = useState(null);
+
+  // User Auth states
+  const [user, setUser] = useState(() => {
+    try {
+      const stored = localStorage.getItem('aventra_user');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {
+      console.error(e);
+    }
+    return null;
+  });
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [savedItineraries, setSavedItineraries] = useState([]);
   const [loading, setLoading] = useState(false);
   const [refineLoading, setRefineLoading] = useState(false);
@@ -408,7 +420,11 @@ export const TripProvider = ({ children }) => {
       reorderActivities,
       updateActivityDetails,
       getProgress,
-      getActivityKey
+      getActivityKey,
+      user,
+      setUser,
+      showAuthModal,
+      setShowAuthModal
     }}>
       {children}
     </TripContext.Provider>

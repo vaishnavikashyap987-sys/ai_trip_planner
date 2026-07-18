@@ -123,10 +123,14 @@ export default function TrendingItineraries({ onSelectPrompt }) {
               <div className="relative h-48 overflow-hidden">
                 <img
                   src={trip.image}
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=600&q=80';
+                  }}
                   alt={trip.title}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute top-4 left-4 glass px-3 py-1 rounded-full text-[9px] font-bold text-white tracking-widest uppercase">
+                <div className="absolute top-4 left-4 glass px-3 py-1 rounded-full text-[9px] font-bold text-slate-900 dark:text-white tracking-widest uppercase">
                   {trip.style}
                 </div>
                 <div className="absolute bottom-4 right-4 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-xl text-xs font-bold text-white flex items-center gap-1">

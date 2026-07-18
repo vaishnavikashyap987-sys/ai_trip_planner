@@ -18,6 +18,16 @@ export default function PhotoGallery({ photos, destination }) {
           >
             <img
               src={url}
+              onError={(e) => {
+                e.target.onerror = null;
+                const fallbacks = [
+                  'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=600&q=80',
+                  'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=600&q=80',
+                  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
+                  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80'
+                ];
+                e.target.src = fallbacks[index % fallbacks.length];
+              }}
               alt={`${destination || 'Travel'} Scene ${index + 1}`}
               className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
             />

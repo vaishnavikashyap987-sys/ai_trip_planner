@@ -101,6 +101,10 @@ export default function PopularDestinations({ onSelectPrompt }) {
               <div className="absolute inset-0 w-full h-full overflow-hidden">
                 <img
                   src={dest.image}
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=600&q=80';
+                  }}
                   alt={dest.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
@@ -110,7 +114,7 @@ export default function PopularDestinations({ onSelectPrompt }) {
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent pointer-events-none" />
 
               {/* Top Glass Badge */}
-              <div className="absolute top-5 left-5 glass px-3 py-1.5 rounded-xl text-[9px] font-bold text-white tracking-widest uppercase">
+              <div className="absolute top-5 left-5 glass px-3 py-1.5 rounded-xl text-[9px] font-bold text-slate-900 dark:text-white tracking-widest uppercase">
                 {dest.category}
               </div>
 

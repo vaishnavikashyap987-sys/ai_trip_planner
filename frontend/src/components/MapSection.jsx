@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTrip } from '../context/TripContext';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MapPin, ExternalLink, Navigation, Compass, Hotel, Utensils } from 'lucide-react';
+import { MapPin, ExternalLink, Navigation, Compass, Hotel, Utensils, Clock, Navigation2 } from 'lucide-react';
 
 // Category colors for markers
 const CATEGORY_COLORS = {
@@ -69,6 +69,9 @@ export default function MapSection() {
   const markersRef = useRef([]);
   const routeLineRef = useRef(null);
 
+  // Live driving route statistics overlay state
+  const [routeStats, setRouteStats] = useState(null);
+  const [routingLoading, setRoutingLoading] = useState(false);
 
   // Initialize map
   useEffect(() => {
@@ -134,7 +137,7 @@ export default function MapSection() {
     }
   }, [currentItinerary?.destination]);
 
-  // Update markers
+  // Update markers and request OSRM live routing path
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || !currentItinerary?.itinerary) return;
@@ -143,6 +146,7 @@ export default function MapSection() {
     markersRef.current.forEach(m => m.remove());
     markersRef.current = [];
     if (routeLineRef.current) { routeLineRef.current.remove(); routeLineRef.current = null; }
+    setRouteStats(null);
 
     const dayData = currentItinerary.itinerary.find(d => d.dayNumber === activeDay);
     if (!dayData?.activities?.length) return;
@@ -150,16 +154,15 @@ export default function MapSection() {
     const coords = [];
 
     dayData.activities.forEach((act, idx) => {
-      // If coordinates are missing, compute dummy coordinates around map center for Leaflet rendering
+      // If coordinates are missing, compute dummy coordinates around destination center
       let { lat, lng } = act.coordinates || {};
       if (typeof lat !== 'number' || lat === 0 || isNaN(lat)) {
-        const center = map.getCenter();
-        // Deterministic offset based on place name length so they scatter beautifully
-        const offsetLat = ((act.place.length % 7) - 3) * 0.012;
-        const offsetLng = ((act.place.length % 5) - 2) * 0.012;
+        const center = getDestCoords(currentItinerary?.destination);
+        const offsetLat = ((act.place.length % 7) - 3) * 0.006;
+        const offsetLng = ((act.place.length % 5) - 2) * 0.006;
         lat = center.lat + offsetLat;
         lng = center.lng + offsetLng;
-        act.coordinates = { lat, lng }; // Sync back to act for click centering
+        act.coordinates = { lat, lng }; // Sync back
       }
 
       coords.push([lat, lng]);
@@ -199,20 +202,58 @@ export default function MapSection() {
       markersRef.current.push(marker);
     });
 
-    // Draw route line
-    if (coords.length > 1) {
-      routeLineRef.current = L.polyline(coords, {
-        color: '#6366f1',
-        weight: 2,
-        opacity: 0.6,
-        dashArray: '5 8',
-        lineJoin: 'round',
-      }).addTo(map);
+    const validCoords = coords.filter(c => c && typeof c[0] === 'number' && typeof c[1] === 'number' && !isNaN(c[0]) && !isNaN(c[1]));
+
+    // OSRM Driving Route Engine Request
+    if (validCoords.length > 1) {
+      setRoutingLoading(true);
+      const osrmQuery = validCoords.map(c => `${c[1]},${c[0]}`).join(';');
+      const url = `https://router.project-osrm.org/route/v1/driving/${osrmQuery}?overview=full&geometries=geojson`;
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data.routes && data.routes[0]) {
+            const route = data.routes[0];
+            const routeCoords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+
+            // Render high-fidelity premium routing line
+            routeLineRef.current = L.polyline(routeCoords, {
+              color: '#6366f1',
+              weight: 3.5,
+              opacity: 0.85,
+              lineCap: 'round',
+              lineJoin: 'round',
+            }).addTo(map);
+
+            // Compute driving distance and duration
+            setRouteStats({
+              distance: `${(route.distance / 1000).toFixed(1)} km`,
+              duration: `${Math.round(route.duration / 60)} mins`
+            });
+          } else {
+            throw new Error("No OSRM route path found");
+          }
+        })
+        .catch(err => {
+          console.warn("OSM OSRM Routing failed, falling back to straight polyline:", err);
+          // Fallback to straight dotted line if OSRM endpoint fails
+          routeLineRef.current = L.polyline(validCoords, {
+            color: '#6366f1',
+            weight: 2.5,
+            opacity: 0.6,
+            dashArray: '6 8',
+            lineJoin: 'round',
+          }).addTo(map);
+        })
+        .finally(() => {
+          setRoutingLoading(false);
+        });
     }
 
     // Fit bounds of activities
-    if (coords.length > 0) {
-      map.fitBounds(L.latLngBounds(coords), { padding: [40, 40], maxZoom: 14 });
+    if (validCoords.length > 0) {
+      map.fitBounds(L.latLngBounds(validCoords), { padding: [40, 40], maxZoom: 14 });
     }
   }, [currentItinerary, activeDay, selectedActivity]);
 
@@ -234,12 +275,20 @@ export default function MapSection() {
   return (
     <div className="relative w-full h-full rounded-[24px] overflow-hidden border border-white/20 dark:border-slate-800/40 shadow-sm group">
       {/* Clean Floating Google Maps link at top right */}
-      <div className="absolute top-3 right-3 z-[1000]">
+      <div className="absolute top-3 right-3 z-[1000] flex items-center gap-2">
+        {/* Driving Stats Badge */}
+        {routeStats && (
+          <div className="flex items-center gap-2 px-3 py-2 bg-emerald-500/90 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm backdrop-blur-md">
+            <Navigation2 className="h-3 w-3 rotate-90" />
+            <span>{routeStats.distance} • {routeStats.duration} driving</span>
+          </div>
+        )}
+
         <a
           href={mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 px-3 py-2 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-white/45 dark:border-slate-800/60 text-slate-850 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-900 rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition-all"
+          className="flex items-center gap-1.5 px-3 py-2 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-white/45 dark:border-slate-800/60 text-slate-855 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-900 rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition-all"
         >
           <ExternalLink className="h-3.5 w-3.5 text-indigo-500" />
           <span>Google Maps</span>
@@ -252,7 +301,8 @@ export default function MapSection() {
       {dest && (
         <div className="absolute bottom-4 left-4 z-[1000] bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/45 dark:border-slate-800/40 shadow-sm flex items-center gap-1.5 pointer-events-none">
           <MapPin className="h-3.5 w-3.5 text-indigo-500" />
-          <span className="text-[10px] font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">{dest}</span>
+          <span className="text-[10px] font-black text-slate-800 dark:text-slate-205 uppercase tracking-wider">{dest}</span>
+          {routingLoading && <span className="h-2 w-2 bg-indigo-500 rounded-full animate-ping" />}
         </div>
       )}
     </div>

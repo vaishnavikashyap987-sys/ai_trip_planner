@@ -407,7 +407,7 @@ function ItineraryCard({ item, onClick }) {
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent pointer-events-none" />
 
       {/* Glassmorphism Badge top-right */}
-      <div className="absolute top-4 right-4 glass px-3 py-1.5 rounded-full text-[10px] font-bold text-white tracking-widest uppercase shadow-sm">
+      <div className="absolute top-4 right-4 glass px-3 py-1.5 rounded-full text-[10px] font-bold text-slate-900 dark:text-white tracking-widest uppercase shadow-sm">
         {item.badge}
       </div>
 

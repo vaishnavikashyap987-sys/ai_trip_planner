@@ -49,9 +49,9 @@ const DESTINATION_CONFIGS = {
     ],
     gallery: [
       'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80',
-      'https://images.unsplash.com/photo-1499856871958-5b9647a64060?auto=format&fit=crop&w=600&q=80',
-      'https://images.unsplash.com/photo-1508873696983-2df519fcd3ad?auto=format&fit=crop&w=600&q=80',
-      'https://images.unsplash.com/photo-1522093007474-d86e9b99c2ae?auto=format&fit=crop&w=600&q=80'
+      'https://images.unsplash.com/photo-1597910037310-7dd85b9b1d4e?auto=format&fit=crop&w=600&q=80',
+      'https://images.unsplash.com/photo-1550114891-267a421d27ff?auto=format&fit=crop&w=600&q=80',
+      'https://images.unsplash.com/photo-1509060464153-44667396260f?auto=format&fit=crop&w=600&q=80'
     ]
   },
   bali: {
@@ -122,7 +122,7 @@ const DESTINATION_CONFIGS = {
       { airline: 'Lufthansa', logo: 'LH', departure: '03:40 AM', arrival: '11:15 AM', duration: '12h 05m', price: 'CHF 620', status: 'Scheduled' }
     ],
     gallery: [
-      'https://images.unsplash.com/photo-1502784444187-359ac186c5bb?auto=format&fit=crop&w=600&q=80',
+      'https://images.unsplash.com/photo-1527668752968-14dc70a27c95?auto=format&fit=crop&w=600&q=80',
       'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80',
       'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
       'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80'

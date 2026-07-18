@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@theme {
+  --color-indigo-650: #4f46e5;
+  --color-indigo-750: #4338ca;
+  --color-indigo-850: #312e81;
+  --color-slate-850: #1e293b;
+  --color-slate-905: #0f172a;
+}
+
 @variant dark (&:where(.dark, .dark *));
 
 :root {

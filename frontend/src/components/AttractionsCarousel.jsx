@@ -194,6 +194,10 @@ export default function AttractionsCarousel({ onSelectPrompt }) {
                   {/* Background Image */}
                   <img
                     src={item.image}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=600&q=80';
+                    }}
                     alt={item.name}
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 pointer-events-none"
                   />

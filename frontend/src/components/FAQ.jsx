@@ -34,9 +34,6 @@ export default function FAQ() {
         
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-teal-100 dark:border-slate-800 bg-teal-50/50 dark:bg-slate-900/50 text-[10px] uppercase font-bold tracking-widest text-teal-600 dark:text-teal-400">
-            <span>Got Questions?</span>
-          </div>
           <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
             Frequently Asked Questions
           </h2>

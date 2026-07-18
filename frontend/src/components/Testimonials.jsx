@@ -1,26 +1,23 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Star, Quote } from 'lucide-react';
+import { Star, Quote, User } from 'lucide-react';
 
 const REVIEWS = [
   {
-    name: "Sarah Jenkins",
+    name: "Sagar",
     role: "Solo Backpacker",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&h=120&q=80",
     rating: 5,
     text: "Aventra completely changed how my friends and I travel. We planned a 6-day trip to Zermatt in literally 5 seconds. The daily itinerary split was spot on and saved us hours of debate."
   },
   {
-    name: "Rohan Malhotra",
+    name: "Rajesh Kashyap",
     role: "Family Organizer",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80",
     rating: 5,
     text: "I was skeptical about AI travel planning but this is different. The budget optimization tips to rent a scooter in Goa and take the metro in Delhi saved us a lot of money without losing quality."
   },
   {
-    name: "Elena Rostova",
+    name: "Tannu Sri",
     role: "Luxury Explorer",
-    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=120&h=120&q=80",
     rating: 5,
     text: "The interactive Leaflet map integration is beautiful. I downloaded the PDF and had offline access to all our dining stops, coordinates, and checklists in Paris. Outstanding design!"
   }
@@ -77,11 +74,9 @@ export default function Testimonials() {
 
               {/* Profile Card footer */}
               <div className="flex items-center gap-3.5 border-t border-slate-100 dark:border-slate-800/80 pt-6 mt-8">
-                <img
-                  src={rev.avatar}
-                  alt={rev.name}
-                  className="h-11 w-11 rounded-full object-cover border border-indigo-100/30 shadow-inner"
-                />
+                <div className="h-11 w-11 rounded-full border border-indigo-200/50 dark:border-indigo-800/50 bg-indigo-50/50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-inner shrink-0">
+                  <User className="h-5 w-5" />
+                </div>
                 <div>
                   <h4 className="font-extrabold text-slate-900 dark:text-white text-sm tracking-tight">{rev.name}</h4>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">{rev.role}</p>

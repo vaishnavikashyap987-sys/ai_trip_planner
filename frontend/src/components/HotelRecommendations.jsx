@@ -64,6 +64,10 @@ export default function HotelRecommendations({ hotels, destination, travelDate, 
             <div className="h-32 w-full overflow-hidden relative">
               <img
                 src={hotel.image}
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80';
+                }}
                 alt={hotel.name}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />

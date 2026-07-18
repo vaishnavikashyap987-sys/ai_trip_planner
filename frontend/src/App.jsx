@@ -23,11 +23,17 @@ import BudgetBreakdown from './components/BudgetBreakdown';
 import WeatherForecast from './components/WeatherForecast';
 import PhotoGallery from './components/PhotoGallery';
 import ExportPanel from './components/ExportPanel';
+import AuthModal from './components/AuthModal';
+import TravelTips from './components/TravelTips';
+import RestaurantRecommendations from './components/RestaurantRecommendations';
+import TransitGuide from './components/TransitGuide';
+import TravelDictionary from './components/TravelDictionary';
+import TravelScrapbook from './components/TravelScrapbook';
 import { getPremiumDetails, generateBudgetBreakdown } from './utils/premiumDataGenerator';
 import { 
   Sun, Moon, Laptop, Plane, Sparkles, Copy, Share2, Download, Printer, 
   ChevronLeft, AlertTriangle, Compass, CheckCircle2, MapPin, Map, HelpCircle, FileText,
-  Calendar, Users
+  Calendar, Users, LogOut, Cloud, User
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -51,7 +57,11 @@ function MainContent() {
     loading, 
     error, 
     generateTrip, 
-    getProgress 
+    getProgress,
+    user,
+    setUser,
+    showAuthModal,
+    setShowAuthModal
   } = useTrip();
 
   const { theme, setTheme } = useTheme();
@@ -130,6 +140,13 @@ function MainContent() {
     setTimeout(() => setToast(null), 4000);
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem('aventra_user');
+    localStorage.removeItem('aventra_auth_token');
+    setUser(null);
+    showToast("Logged out successfully.", "info");
+  };
+
   const handleGenerate = (e) => {
     e.preventDefault();
     if (!prompt.trim() || loading) return;
@@ -170,66 +187,137 @@ function MainContent() {
 
     try {
       const doc = new jsPDF();
-      let yOffset = 15;
+      let pageNumber = 1;
+
+      // Header top line accent (Indigo color banner) and Footer
+      const drawPageHeaderAndFooter = (docRef, pageNum) => {
+        // Draw top accent banner line
+        docRef.setFillColor(79, 70, 229); // Indigo 600
+        docRef.rect(0, 0, 210, 4, 'F');
+
+        // Draw footer bar
+        docRef.setFont("Helvetica", "bold");
+        docRef.setFontSize(8);
+        docRef.setTextColor(156, 163, 175); // Slate 400
+        docRef.text("Aventra AI Travel Planner", 15, 290);
+        docRef.text(`Page ${pageNum}`, 195, 290, { align: 'right' });
+      };
+
+      drawPageHeaderAndFooter(doc, pageNumber);
+
+      let yOffset = 18;
 
       // Title
       doc.setFont("Helvetica", "bold");
-      doc.setFontSize(22);
-      doc.text(currentItinerary.destination, 15, yOffset);
+      doc.setFontSize(24);
+      doc.setTextColor(15, 23, 42); // Slate 900
+      doc.text(currentItinerary.destination.toUpperCase(), 15, yOffset);
       yOffset += 8;
 
-      // Meta
-      doc.setFontSize(11);
+      // Subtitle
       doc.setFont("Helvetica", "normal");
-      doc.text(`Duration: ${currentItinerary.duration} Days | Style: ${currentItinerary.tripType}`, 15, yOffset);
-      yOffset += 6;
-      doc.text(`Estimated Budget: ${currentItinerary.estimatedBudget} | Estimated Total Cost: ${currentItinerary.totalCost}`, 15, yOffset);
-      yOffset += 10;
-
-      // Summary
-      doc.setFont("Helvetica", "oblique");
       doc.setFontSize(10);
+      doc.setTextColor(79, 70, 229); // Indigo
+      doc.text("AI-POWERED TAILORED TRAVEL AGENDA", 15, yOffset);
+      yOffset += 8;
+
+      // Info Card Gray Box
+      doc.setFillColor(248, 250, 252); // Slate 50
+      doc.setDrawColor(226, 232, 240); // Slate 200
+      doc.rect(15, yOffset, 180, 18, 'FD');
+
+      doc.setFont("Helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(71, 85, 105); // Slate 600
+      doc.text("DURATION", 20, yOffset + 6);
+      doc.text("TRIP STYLE", 65, yOffset + 6);
+      doc.text("ESTIMATED BUDGET", 120, yOffset + 6);
+
+      doc.setFont("Helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(15, 23, 42);
+      doc.text(`${currentItinerary.duration} Days`, 20, yOffset + 12);
+      doc.text(currentItinerary.tripType, 65, yOffset + 12);
+      doc.text(currentItinerary.estimatedBudget, 120, yOffset + 12);
+      yOffset += 26;
+
+      // Summary Header
+      doc.setFont("Helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text("TRIP SUMMARY", 15, yOffset);
+      yOffset += 5;
+
+      // Summary text
+      doc.setFont("Helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(71, 85, 105);
       const splitSummary = doc.splitTextToSize(currentItinerary.summary, 180);
       doc.text(splitSummary, 15, yOffset);
-      yOffset += splitSummary.length * 5 + 6;
+      yOffset += splitSummary.length * 4.5 + 10;
 
       // Itinerary Days
-      currentItinerary.itinerary.forEach(day => {
-        if (yOffset > 250) {
+      currentItinerary.itinerary.forEach((day) => {
+        // Page break logic for Day titles
+        if (yOffset > 240) {
           doc.addPage();
-          yOffset = 15;
+          pageNumber++;
+          drawPageHeaderAndFooter(doc, pageNumber);
+          yOffset = 18;
         }
 
-        doc.setFont("Helvetica", "bold");
-        doc.setFontSize(14);
-        doc.text(`Day ${day.dayNumber}: ${day.theme}`, 15, yOffset);
-        yOffset += 8;
+        // Day Banner Background
+        doc.setFillColor(238, 242, 255); // Indigo 50
+        doc.rect(15, yOffset, 180, 8, 'F');
 
-        day.activities.forEach(act => {
-          if (yOffset > 260) {
+        doc.setFont("Helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(79, 70, 229); // Indigo 600
+        doc.text(`DAY ${day.dayNumber}: ${day.theme.toUpperCase()}`, 18, yOffset + 6);
+        yOffset += 14;
+
+        day.activities.forEach((act) => {
+          const splitDesc = doc.splitTextToSize(act.description, 175);
+          const actHeight = splitDesc.length * 4.5 + 15;
+
+          // Page break logic for activities
+          if (yOffset + actHeight > 270) {
             doc.addPage();
-            yOffset = 15;
+            pageNumber++;
+            drawPageHeaderAndFooter(doc, pageNumber);
+            yOffset = 18;
           }
 
+          // Bullet accent indicator
+          doc.setFillColor(79, 70, 229);
+          doc.circle(18, yOffset + 1, 1.2, 'F');
+
+          // Activity Title
           doc.setFont("Helvetica", "bold");
-          doc.setFontSize(11);
-          doc.text(`${act.time} - ${act.place}`, 15, yOffset);
+          doc.setFontSize(10.5);
+          doc.setTextColor(15, 23, 42);
+          doc.text(`${act.time} - ${act.place}`, 24, yOffset + 2);
           
+          // Activity Meta Details
           doc.setFont("Helvetica", "normal");
-          doc.setFontSize(10);
-          doc.text(`Category: ${act.category} | Cost: ${act.cost === 0 ? 'Free' : `₹${act.cost}`} | Duration: ${act.duration}`, 15, yOffset + 4.5);
+          doc.setFontSize(8.5);
+          doc.setTextColor(100, 116, 139); // Slate 500
+          doc.text(`Category: ${act.category}  |  Cost: ${act.cost === 0 ? 'Free' : `₹${act.cost}`}  |  Duration: ${act.duration}`, 24, yOffset + 6.5);
           
-          const splitDesc = doc.splitTextToSize(act.description, 180);
-          doc.text(splitDesc, 15, yOffset + 9);
+          // Activity Description
+          doc.setFont("Helvetica", "normal");
+          doc.setFontSize(9);
+          doc.setTextColor(71, 85, 105);
+          doc.text(splitDesc, 24, yOffset + 11);
           
-          yOffset += splitDesc.length * 4.5 + 13;
+          yOffset += actHeight;
         });
 
         yOffset += 4;
       });
 
       doc.save(`${currentItinerary.destination.replace(/\s+/g, '_')}_itinerary.pdf`);
-      showToast("PDF Itinerary downloaded!", "success");
+      showToast("Premium PDF Itinerary downloaded!", "success");
     } catch (err) {
       console.error(err);
       showToast("Failed to generate PDF. Try copying instead.", "error");
@@ -239,10 +327,11 @@ function MainContent() {
   return (
     <div className="relative min-h-screen text-slate-850 dark:text-slate-100 font-sans antialiased pb-12 transition-colors duration-300">
       {/* Dynamic Page-wide Background */}
-      <div className="fixed inset-0 w-full h-full -z-10 pointer-events-none overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-        {/* Subtle grid mesh */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(99,102,241,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(99,102,241,0.02)_1px,transparent_1px)] bg-[size:30px_30px]" />
+      <div className="fixed inset-0 w-full h-full -z-10 pointer-events-none overflow-hidden bg-gradient-to-tr from-pink-100/30 via-slate-50 to-indigo-50/30 dark:bg-gradient-to-tr dark:from-slate-950 dark:via-slate-950 dark:to-rose-950/20 transition-colors duration-300">
         
+        {/* Soft premium baby pink blurred blob */}
+        <div className="absolute top-[25%] left-[20%] w-[45%] h-[45%] rounded-full bg-pink-300/10 dark:bg-rose-950/5 blur-[130px] animate-float-slow" />
+
         {/* Soft premium purple/blue blurred blobs */}
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[55%] rounded-full bg-indigo-500/5 dark:bg-indigo-950/10 blur-[140px] animate-float-slow" />
         <div className="absolute bottom-[5%] right-[-10%] w-[45%] h-[50%] rounded-full bg-purple-500/5 dark:bg-purple-950/8 blur-[120px] animate-float-medium" />
@@ -322,14 +411,39 @@ function MainContent() {
               >
                 <Moon className="h-4.5 w-4.5" />
               </button>
-              <button
-                onClick={() => setTheme('system')}
-                className={`p-1.5 rounded-lg transition-all ${theme === 'system' ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
-                title="System Theme"
-              >
-                <Laptop className="h-4.5 w-4.5" />
-              </button>
             </div>
+
+            {/* User Auth controls */}
+            {user ? (
+              <div className="relative group">
+                <button className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200/40 dark:border-slate-850 rounded-xl text-xs font-black transition-all active:scale-95 cursor-pointer">
+                  <div className="h-7 w-7 rounded-lg bg-gradient-to-tr from-pink-400 to-indigo-500 text-white flex items-center justify-center font-black text-[11px] uppercase shadow-sm">
+                    {user.name[0]}
+                  </div>
+                  <span className="hidden sm:inline text-slate-700 dark:text-slate-200 pr-2">{user.name.split(' ')[0]}</span>
+                </button>
+                {/* Dropdown menu */}
+                <div className="absolute right-0 mt-2 w-48 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800 rounded-2xl p-1.5 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-1 group-hover:translate-y-0 z-50 text-[11px] font-bold text-slate-655 dark:text-slate-350">
+                  <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800/80 mb-1">
+                    <p className="text-slate-850 dark:text-white text-xs font-black truncate">{user.name}</p>
+                    <p className="text-[9px] text-slate-400 dark:text-slate-500 truncate">{user.email}</p>
+                  </div>
+                  <button 
+                    onClick={handleLogout}
+                    className="w-full text-left px-3 py-2 hover:bg-rose-500/10 hover:text-rose-500 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <LogOut className="h-3.5 w-3.5" /> Log Out
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowAuthModal(true)}
+                className="flex items-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-500/10 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all active:scale-95 cursor-pointer shadow-sm shadow-indigo-650/10"
+              >
+                <User className="h-3.5 w-3.5" /> Get Started
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -699,6 +813,8 @@ function MainContent() {
                     <ItineraryOverview />
                     <ItineraryDay />
                     <HotelRecommendations hotels={details.hotels} destination={currentItinerary.destination} travelDate={travelDate} guestCount={guestCount} />
+                    <RestaurantRecommendations showToast={showToast} />
+                    <TravelScrapbook />
                     <FlightInformation flights={details.flights} destination={currentItinerary.destination} travelDate={travelDate} guestCount={guestCount} />
                     <PhotoGallery photos={details.gallery} destination={currentItinerary.destination} />
                   </div>
@@ -708,9 +824,17 @@ function MainContent() {
                     <div className="h-[380px] w-full">
                       <MapSection />
                     </div>
-                    <WeatherForecast forecast={details.weatherForecast} today={details.weatherToday} />
+                    <WeatherForecast forecast={details.weatherForecast} today={details.weatherToday} destination={currentItinerary.destination} />
                     <BudgetBreakdown breakdown={breakdown} />
-                    <ExportPanel onPDFExport={handlePDFExport} onCopyLink={handleShare} />
+                    <ExportPanel 
+                      onPDFExport={handlePDFExport} 
+                      onCopyLink={handleShare} 
+                      travelDate={travelDate} 
+                      showToast={showToast} 
+                    />
+                    <TravelTips />
+                    <TransitGuide />
+                    <TravelDictionary />
                     <RefinementBar />
                     <SavedTripsDrawer />
                   </div>
@@ -740,6 +864,11 @@ function MainContent() {
               <span>{toast.message}</span>
             </motion.div>
           )}
+        </AnimatePresence>
+
+        {/* Global Auth Modal popup */}
+        <AnimatePresence>
+          {showAuthModal && <AuthModal showToast={showToast} />}
         </AnimatePresence>
 
       </main>
