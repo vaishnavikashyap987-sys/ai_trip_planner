@@ -17,7 +17,7 @@ const SYMBOL_TO_CODE = {
   '₹': 'INR'
 };
 
-export default function BudgetBreakdown({ breakdown }) {
+export default function BudgetBreakdown({ breakdown, travelDate }) {
   const { currentItinerary } = useTrip();
   const [activeTab, setActiveTab] = useState('estimates'); // 'estimates' or 'tracker'
   
@@ -28,6 +28,25 @@ export default function BudgetBreakdown({ breakdown }) {
   const [paidBy, setPaidBy] = useState('Sagar');
   const [splitWith, setSplitWith] = useState(MEMBERS);
   const [showAddForm, setShowAddForm] = useState(false);
+
+  // State-driven context helpers
+  const getTripPhase = () => {
+    if (!travelDate) return 'planning';
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(travelDate);
+    start.setHours(0, 0, 0, 0);
+    return today < start ? 'planning' : 'active';
+  };
+
+  const tripPhase = getTripPhase();
+  const isPlanning = tripPhase === 'planning';
+  const [isAdvance, setIsAdvance] = useState(isPlanning);
+
+  // Sync isAdvance value when form triggers or phase shifts
+  useEffect(() => {
+    setIsAdvance(isPlanning);
+  }, [isPlanning, showAddForm]);
 
   // Live Currency states
   const [exchangeRates, setExchangeRates] = useState(null);
@@ -66,9 +85,9 @@ export default function BudgetBreakdown({ breakdown }) {
     }
     // Default initial expenses
     return [
-      { id: 'default-1', title: "Flight Bookings", amount: breakdown.flights || 15000, category: "Travel", paidBy: "Rajesh Kashyap", splitWith: MEMBERS },
-      { id: 'default-2', title: "Hotel Bookings", amount: breakdown.hotels || 12000, category: "Accommodation", paidBy: "Sagar", splitWith: MEMBERS },
-      { id: 'default-3', title: "Local Cabs & Metro", amount: breakdown.transport || 3000, category: "Travel", paidBy: "Tannu Sri", splitWith: MEMBERS }
+      { id: 'default-1', title: "Flight Bookings", amount: breakdown.flights || 15000, category: "Travel", paidBy: "Rajesh Kashyap", splitWith: MEMBERS, isAdvance: true },
+      { id: 'default-2', title: "Hotel Bookings", amount: breakdown.hotels || 12000, category: "Accommodation", paidBy: "Sagar", splitWith: MEMBERS, isAdvance: true },
+      { id: 'default-3', title: "Local Cabs & Metro", amount: breakdown.transport || 3000, category: "Travel", paidBy: "Tannu Sri", splitWith: MEMBERS, isAdvance: false }
     ];
   });
 
@@ -85,9 +104,9 @@ export default function BudgetBreakdown({ breakdown }) {
         setExpenses(JSON.parse(stored));
       } else {
         setExpenses([
-          { id: 'default-1', title: "Flight Bookings", amount: breakdown.flights || 15000, category: "Travel", paidBy: "Rajesh Kashyap", splitWith: MEMBERS },
-          { id: 'default-2', title: "Hotel Bookings", amount: breakdown.hotels || 12000, category: "Accommodation", paidBy: "Sagar", splitWith: MEMBERS },
-          { id: 'default-3', title: "Local Cabs & Metro", amount: breakdown.transport || 3000, category: "Travel", paidBy: "Tannu Sri", splitWith: MEMBERS }
+          { id: 'default-1', title: "Flight Bookings", amount: breakdown.flights || 15000, category: "Travel", paidBy: "Rajesh Kashyap", splitWith: MEMBERS, isAdvance: true },
+          { id: 'default-2', title: "Hotel Bookings", amount: breakdown.hotels || 12000, category: "Accommodation", paidBy: "Sagar", splitWith: MEMBERS, isAdvance: true },
+          { id: 'default-3', title: "Local Cabs & Metro", amount: breakdown.transport || 3000, category: "Travel", paidBy: "Tannu Sri", splitWith: MEMBERS, isAdvance: false }
         ]);
       }
     } catch (e) {
@@ -113,7 +132,9 @@ export default function BudgetBreakdown({ breakdown }) {
   const convertedResult = (parseFloat(convertVal) || 0) * rateInINR;
 
   // Calculations for Expense Tracker
-  const totalSpent = expenses.reduce((acc, curr) => acc + (parseFloat(curr.amount) || 0), 0);
+  const totalPrepaid = expenses.filter(e => e.isAdvance).reduce((acc, curr) => acc + (parseFloat(curr.amount) || 0), 0);
+  const totalOntrip = expenses.filter(e => !e.isAdvance).reduce((acc, curr) => acc + (parseFloat(curr.amount) || 0), 0);
+  const totalSpent = totalPrepaid + totalOntrip;
   const totalBudget = breakdown.total || 0;
   const isOverBudget = totalSpent > totalBudget;
   const budgetDifference = Math.abs(totalBudget - totalSpent);
@@ -204,7 +225,8 @@ export default function BudgetBreakdown({ breakdown }) {
       amount: parseFloat(amount),
       category,
       paidBy,
-      splitWith
+      splitWith,
+      isAdvance: isAdvance
     };
 
     setExpenses(prev => [...prev, newExpense]);
@@ -231,7 +253,9 @@ export default function BudgetBreakdown({ breakdown }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-3">
         <div>
           <h3 className="font-bold text-base text-slate-900 dark:text-white tracking-tight">Finances & Expenses</h3>
-          <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-black tracking-wider">Plan and split advance bookings</p>
+          <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-black tracking-wider">
+            {isPlanning ? 'Plan & Split Advance Bookings' : 'Live On-Trip Expense Tracker'}
+          </p>
         </div>
 
         <div className="flex bg-slate-100 dark:bg-slate-900 rounded-lg p-0.5 border border-slate-200/40 dark:border-slate-800">
@@ -245,7 +269,7 @@ export default function BudgetBreakdown({ breakdown }) {
             onClick={() => setActiveTab('tracker')}
             className={`px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide transition-all ${activeTab === 'tracker' ? 'bg-white dark:bg-slate-800 text-indigo-650 dark:text-indigo-400 shadow-sm' : 'text-slate-450 hover:text-slate-650'}`}
           >
-            Pre-Payments
+            {isPlanning ? 'Pre-Payments' : 'Live Tracker'}
           </button>
         </div>
       </div>
@@ -338,27 +362,44 @@ export default function BudgetBreakdown({ breakdown }) {
             className="space-y-4"
           >
             {/* Spent progress widget */}
-            <div className="bg-slate-50/50 dark:bg-slate-950/40 p-4.5 rounded-2xl border border-slate-150/40 dark:border-slate-900/60 space-y-3">
-              <div className="flex justify-between items-center text-xs">
+            <div className="bg-slate-50/50 dark:bg-slate-950/40 p-4.5 rounded-2xl border border-slate-150/40 dark:border-slate-900/60 space-y-3.5">
+              <div className="grid grid-cols-2 gap-4 text-xs">
                 <div>
-                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">Total Pre-Paid</span>
-                  <span className="text-base font-black text-slate-850 dark:text-white mt-0.5 block">₹{totalSpent.toLocaleString()}</span>
+                  <span className="text-[9px] font-bold text-slate-450 dark:text-slate-500 uppercase tracking-widest block">Pre-Trip Bookings</span>
+                  <span className="text-[13px] font-black text-slate-800 dark:text-white mt-0.5 block">₹{totalPrepaid.toLocaleString()}</span>
+                </div>
+                <div className="text-right">
+                  <span className="text-[9px] font-bold text-slate-455 dark:text-slate-500 uppercase tracking-widest block">On-Trip Spent</span>
+                  <span className="text-[13px] font-black text-slate-800 dark:text-white mt-0.5 block">₹{totalOntrip.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-150/30 dark:border-slate-850 pt-2.5 flex justify-between items-center text-xs">
+                <div>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">Total Allocated</span>
+                  <span className="text-sm font-black text-slate-850 dark:text-white mt-0.5 block">₹{totalSpent.toLocaleString()}</span>
                 </div>
                 <div className="text-right">
                   <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">
                     {isOverBudget ? 'Over Budget' : 'Remaining'}
                   </span>
-                  <span className={`text-base font-black mt-0.5 block ${isOverBudget ? 'text-rose-500' : 'text-emerald-500'}`}>
+                  <span className={`text-sm font-black mt-0.5 block ${isOverBudget ? 'text-rose-500' : 'text-emerald-500'}`}>
                     ₹{budgetDifference.toLocaleString()}
                   </span>
                 </div>
               </div>
 
               {/* Progress bar */}
-              <div className="h-2 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex">
                 <div 
-                  className={`h-full rounded-full transition-all duration-500 ${isOverBudget ? 'bg-rose-500' : 'bg-indigo-500'}`} 
-                  style={{ width: `${Math.min((totalSpent / totalBudget) * 100, 100)}%` }}
+                  className="h-full bg-indigo-500 transition-all duration-500" 
+                  style={{ width: `${Math.min((totalPrepaid / totalBudget) * 100, 100)}%` }}
+                  title="Pre-Paid Bookings"
+                />
+                <div 
+                  className="h-full bg-emerald-500 transition-all duration-500" 
+                  style={{ width: `${Math.min((totalOntrip / totalBudget) * 100, 100)}%` }}
+                  title="On-Trip Live Spent"
                 />
               </div>
             </div>
@@ -419,11 +460,32 @@ export default function BudgetBreakdown({ breakdown }) {
 
               {/* Add Expense Form */}
               {showAddForm && (
-                <form onSubmit={handleAddExpense} className="p-3 bg-slate-50 dark:bg-slate-950 border border-slate-150/40 dark:border-slate-900 rounded-2xl space-y-3 animate-fade-in shadow-inner">
+                <form onSubmit={handleAddExpense} className="p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-150/40 dark:border-slate-900 rounded-2xl space-y-3.5 animate-fade-in shadow-inner">
+                  {/* Type Toggler Switch */}
+                  <div className="space-y-1">
+                    <label className="text-[9px] text-slate-400 uppercase tracking-wider block font-bold">Transaction Type</label>
+                    <div className="flex bg-slate-200/60 dark:bg-slate-900 rounded-xl p-0.5 border border-slate-250/20 dark:border-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => setIsAdvance(true)}
+                        className={`flex-1 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer ${isAdvance ? 'bg-white dark:bg-slate-800 text-indigo-650 dark:text-indigo-400 shadow-sm' : 'text-slate-450 dark:text-slate-500'}`}
+                      >
+                        Pre-Paid Booking
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsAdvance(false)}
+                        className={`flex-1 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer ${!isAdvance ? 'bg-white dark:bg-slate-800 text-indigo-650 dark:text-indigo-400 shadow-sm' : 'text-slate-450 dark:text-slate-500'}`}
+                      >
+                        On-Trip Expense
+                      </button>
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-2 gap-2.5">
                     <input
                       type="text"
-                      placeholder="Pre-payment Title (e.g. Flight Bookings)"
+                      placeholder={isAdvance ? "Booking (e.g. Flight ticket)" : "Expense (e.g. Local taxi/food)"}
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       required
@@ -511,9 +573,15 @@ export default function BudgetBreakdown({ breakdown }) {
                   <div key={exp.id} className="group/item flex items-center justify-between p-2.5 rounded-xl border border-slate-100 dark:border-slate-850 bg-slate-50/20 dark:bg-slate-900/10 shadow-sm">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-black text-slate-850 dark:text-white truncate">{exp.title}</p>
-                      <p className="text-[9.5px] font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wide mt-0.5">
-                        Paid by {exp.paidBy.split(' ')[0]} • Shared with {exp.splitWith.length}
-                      </p>
+                      <div className="flex items-center gap-1.5 text-[9.5px] font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wide mt-1">
+                        <span className={`px-1.5 py-0.2 rounded text-[7.5px] font-black uppercase tracking-wider ${exp.isAdvance ? 'bg-indigo-500/15 text-indigo-650 dark:text-indigo-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}`}>
+                          {exp.isAdvance ? 'Pre-Paid' : 'On-Trip'}
+                        </span>
+                        <span>&bull;</span>
+                        <span>Paid by {exp.paidBy.split(' ')[0]}</span>
+                        <span>&bull;</span>
+                        <span>Shared with {exp.splitWith.length}</span>
+                      </div>
                     </div>
                     <div className="text-right flex items-center gap-2.5 shrink-0 ml-4">
                       <span className="text-xs font-extrabold text-slate-905 dark:text-slate-100">₹{exp.amount.toLocaleString()}</span>

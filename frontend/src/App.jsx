@@ -825,7 +825,10 @@ function MainContent() {
                       <MapSection />
                     </div>
                     <WeatherForecast forecast={details.weatherForecast} today={details.weatherToday} destination={currentItinerary.destination} />
-                    <BudgetBreakdown breakdown={breakdown} />
+                    <BudgetBreakdown 
+                      breakdown={breakdown} 
+                      travelDate={travelDate} 
+                    />
                     <ExportPanel 
                       onPDFExport={handlePDFExport} 
                       onCopyLink={handleShare} 
