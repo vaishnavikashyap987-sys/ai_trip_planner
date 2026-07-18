@@ -83,12 +83,8 @@ export default function BudgetBreakdown({ breakdown, travelDate }) {
     } catch (e) {
       console.error(e);
     }
-    // Default initial expenses
-    return [
-      { id: 'default-1', title: "Flight Bookings", amount: breakdown.flights || 15000, category: "Travel", paidBy: "Rajesh Kashyap", splitWith: MEMBERS, isAdvance: true },
-      { id: 'default-2', title: "Hotel Bookings", amount: breakdown.hotels || 12000, category: "Accommodation", paidBy: "Sagar", splitWith: MEMBERS, isAdvance: true },
-      { id: 'default-3', title: "Local Cabs & Metro", amount: breakdown.transport || 3000, category: "Travel", paidBy: "Tannu Sri", splitWith: MEMBERS, isAdvance: false }
-    ];
+    // Starts empty for a professional plan-your-own flow
+    return [];
   });
 
   // Sync to localStorage
@@ -103,11 +99,7 @@ export default function BudgetBreakdown({ breakdown, travelDate }) {
       if (stored) {
         setExpenses(JSON.parse(stored));
       } else {
-        setExpenses([
-          { id: 'default-1', title: "Flight Bookings", amount: breakdown.flights || 15000, category: "Travel", paidBy: "Rajesh Kashyap", splitWith: MEMBERS, isAdvance: true },
-          { id: 'default-2', title: "Hotel Bookings", amount: breakdown.hotels || 12000, category: "Accommodation", paidBy: "Sagar", splitWith: MEMBERS, isAdvance: true },
-          { id: 'default-3', title: "Local Cabs & Metro", amount: breakdown.transport || 3000, category: "Travel", paidBy: "Tannu Sri", splitWith: MEMBERS, isAdvance: false }
-        ]);
+        setExpenses([]);
       }
     } catch (e) {
       console.error(e);
@@ -569,32 +561,38 @@ export default function BudgetBreakdown({ breakdown, travelDate }) {
 
               {/* List of expenses */}
               <div className="space-y-2 max-h-[180px] overflow-y-auto pr-1">
-                {expenses.map((exp) => (
-                  <div key={exp.id} className="group/item flex items-center justify-between p-2.5 rounded-xl border border-slate-100 dark:border-slate-850 bg-slate-50/20 dark:bg-slate-900/10 shadow-sm">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-black text-slate-850 dark:text-white truncate">{exp.title}</p>
-                      <div className="flex items-center gap-1.5 text-[9.5px] font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wide mt-1">
-                        <span className={`px-1.5 py-0.2 rounded text-[7.5px] font-black uppercase tracking-wider ${exp.isAdvance ? 'bg-indigo-500/15 text-indigo-650 dark:text-indigo-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}`}>
-                          {exp.isAdvance ? 'Pre-Paid' : 'On-Trip'}
-                        </span>
-                        <span>&bull;</span>
-                        <span>Paid by {exp.paidBy.split(' ')[0]}</span>
-                        <span>&bull;</span>
-                        <span>Shared with {exp.splitWith.length}</span>
+                {expenses.length === 0 ? (
+                  <p className="text-[10px] text-slate-400 dark:text-slate-500 italic text-center py-6">
+                    No entries logged yet. Click "+ Add Pre-Payment" above to log a transaction!
+                  </p>
+                ) : (
+                  expenses.map((exp) => (
+                    <div key={exp.id} className="group/item flex items-center justify-between p-2.5 rounded-xl border border-slate-100 dark:border-slate-850 bg-slate-50/20 dark:bg-slate-900/10 shadow-sm">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-black text-slate-850 dark:text-white truncate">{exp.title}</p>
+                        <div className="flex items-center gap-1.5 text-[9.5px] font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wide mt-1">
+                          <span className={`px-1.5 py-0.2 rounded text-[7.5px] font-black uppercase tracking-wider ${exp.isAdvance ? 'bg-indigo-500/15 text-indigo-650 dark:text-indigo-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}`}>
+                            {exp.isAdvance ? 'Pre-Paid' : 'On-Trip'}
+                          </span>
+                          <span>&bull;</span>
+                          <span>Paid by {exp.paidBy.split(' ')[0]}</span>
+                          <span>&bull;</span>
+                          <span>Shared with {exp.splitWith.length}</span>
+                        </div>
+                      </div>
+                      <div className="text-right flex items-center gap-2.5 shrink-0 ml-4">
+                        <span className="text-xs font-extrabold text-slate-905 dark:text-slate-100">₹{exp.amount.toLocaleString()}</span>
+                        <button
+                          onClick={() => handleDeleteExpense(exp.id)}
+                          className="p-1 text-slate-400 hover:text-rose-500 transition-colors rounded-lg cursor-pointer md:opacity-0 group-hover/item:opacity-100"
+                          title="Delete expense"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
                       </div>
                     </div>
-                    <div className="text-right flex items-center gap-2.5 shrink-0 ml-4">
-                      <span className="text-xs font-extrabold text-slate-905 dark:text-slate-100">₹{exp.amount.toLocaleString()}</span>
-                      <button
-                        onClick={() => handleDeleteExpense(exp.id)}
-                        className="p-1 text-slate-400 hover:text-rose-500 transition-colors rounded-lg cursor-pointer md:opacity-0 group-hover/item:opacity-100"
-                        title="Delete expense"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </motion.div>
